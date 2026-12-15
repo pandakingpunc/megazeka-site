@@ -573,17 +573,17 @@ function ModelKesir() {
         </div>
 
         <div className="module-gap">
-          <ModuleLabel aside="ham sorular · son değerler">Sorular</ModuleLabel>
+          <ModuleLabel aside="v2.0 kör sınav · kaydedilmiş çıktılar">Sorular</ModuleLabel>
           <DataTable
-            caption="Megazeka-Kesir örnek soruları ve son değerleri."
+            caption="Megazeka-Kesir v2.0 örnek soruları ve son değerleri."
             head={["Soru", "Son değer"]}
             rows={[
-              ["11/28 - (-5/42) =", "43/84"],
-              ["16/36 ? 22/51", ">"],
-              ["6 tam 5/18’i bileşik kesre nasıl çeviririm?", "113/18"],
+              ["(7/18+11/24)*8/19=?", "61/171"],
+              ["−19∕24 __ −25∕32 boşluğu doldur.", "<"],
+              ["Eksi iki tam yirmide on biri bileşik kesir olarak nasıl yazıyoruz?", "-51/20"],
               [
-                "Yirmi dokuzda on biri, on beşte sıfıra böldüğümde sonuç ne olur?",
-                "tanımsız",
+                "Bir buçuk metrelik telin dokuzda dördü maket köprüye gidecekmiş. Makete ayrılan tel kaç metre tutar?",
+                "2/3",
               ],
             ]}
           />
@@ -592,28 +592,30 @@ function ModelKesir() {
         <div className="module-gap grid gap-x-10 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <ModuleLabel>Kör sınav</ModuleLabel>
-            <p className="big-ratio">%85,8</p>
+            <p className="big-ratio">%99,2</p>
             <p className="big-ratio__caption">
-              <strong>120</strong> sorunun <strong>103</strong>’ünde doğru son değer.
+              Yeni <strong>120</strong> soruluk kör sınavda <strong>119</strong> doğru son değer
+              (v1.0: 103/120).
             </p>
           </div>
 
           <div className="lg:col-span-6 lg:col-start-7">
-            <ModuleLabel aside="v1.0">Öne çıkanlar</ModuleLabel>
+            <ModuleLabel aside="v2.0">Öne çıkanlar</ModuleLabel>
             <ul className="score-notes">
               <li>
-                <strong>48/48</strong> — ek bir dil talimatı verilmeden, 24’erlik iki kısa soru
-                grubunun tamamında açıklama Türkçe.
-                <span className="score-notes__sub">Önceki yerel deney: 2/24 ve 0/24.</span>
+                <strong>112/113</strong> — eğitimdeki işlem yapılarıyla çakışan 7 soru çıkarılınca.
+                <span className="score-notes__sub">v1.0 (Qwen2.5-1.5B): 97/113.</span>
               </li>
               <li>
-                <strong>%96</strong> — eski 600 sentetik soruda.
+                <strong>115/120 (%95,8)</strong> — önceki 120 soruluk kör sınavda (v1.0: 103/120).
               </li>
               <li>
-                <strong>10/10</strong> — sadeleştirme, çıkarma ve tanımsız işlem gruplarında.
+                <strong>24/24</strong> — yeni sınavın yalnız sembollü 24 sorusunda; iki sınavda
+                Türkçe dışı yanıt 0.
               </li>
               <li>
-                <strong>6/10</strong> — sözel kalan miktar problemlerinde.
+                <strong>14 → 1</strong> — yeni sınavda yanlış ara eşitlik içeren yanıt sayısı
+                (önceki sınavda 20 → 2).
               </li>
             </ul>
           </div>
@@ -628,13 +630,13 @@ function ModelKesir() {
                 [
                   "Taban model",
                   <span key="base">
-                    <code>Qwen2.5-1.5B-Instruct</code> (4-bit) + QLoRA
+                    <code>unsloth/Qwen3.5-4B</code> (4-bit) + QLoRA
                   </span>,
                 ],
-                ["Sürüm", "v1.0"],
+                ["Sürüm", "v2.0"],
                 [
                   "Eğitim",
-                  "18.000 örnek × 2 geçiş; r=16, alfa=32; RTX 4060’ta yaklaşık 1 sa 45 dk",
+                  "18.000 örnek × 2 geçiş; r=16, alfa=32; Colab Pro L4’te yaklaşık 3 sa",
                 ],
                 ["Lisans", "Kod MIT; adaptör Apache-2.0; veri CC0-1.0"],
               ]}
@@ -646,10 +648,13 @@ function ModelKesir() {
               title="Dikkat"
               items={[
                 <>
-                  Kör sınavdaki 120 yanıtın <strong>20’sinde</strong> en az bir yanlış ara eşitlik
-                  var.
+                  İki kör sınavdaki 240 sorunun <strong>6’sında</strong> yanlış son değer verildi;
+                  dördü sözel problemde yanlış işlem seçimi (ör. bölmeyi ters kurma).
                 </>,
-                <>Bir çözümü örnek olarak gösterecekseniz ara satırları kontrol edin.</>,
+                <>
+                  Yanlış ara eşitlik yeni sınavda 1, önceki sınavda 2 yanıta indi; yine de öğrenciye
+                  örnek gösterirken işlemi ve ara satırları kontrol edin.
+                </>,
               ]}
             />
             <LinkRow
@@ -657,7 +662,7 @@ function ModelKesir() {
                 { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-kesir" },
                 {
                   label: "Model",
-                  href: "https://huggingface.co/pandakingpunc/megazeka-kesir-qwen2.5-1.5b-tr",
+                  href: "https://huggingface.co/pandakingpunc/megazeka-kesir-tr",
                 },
                 {
                   label: "Veri",
@@ -665,6 +670,9 @@ function ModelKesir() {
                 },
               ]}
             />
+            <p className="mono-note">
+              Önceki sürüm: <code>revision="v1.0"</code> (Qwen2.5-1.5B, 103/120)
+            </p>
           </div>
         </ChapterFoot>
       </div>
@@ -1006,6 +1014,7 @@ function ModelPi() {
             </NoteBlock>
             <LinkRow
               links={[
+                { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-pi" },
                 { label: "Model", href: "https://huggingface.co/pandakingpunc/megazeka-pi-tr" },
                 {
                   label: "Veri",
