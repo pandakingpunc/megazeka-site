@@ -4,7 +4,7 @@ Mega Zeka modellerinin tanıtım sitesi: Türkçe için belirli bir işi iyi yap
 
 **Canlı site:** https://pandakingpunc.github.io/megazeka-site/
 
-Modeller: Megazeka (yazım düzeltme), Megazeka-Sayı, Megazeka-Denklem, Megazeka-Kesir, Megazeka-Dikte, Megazeka-Pi, Megazeka-SVG ve Megazeka-Asistan. Model verileri `src/data/models.ts` dosyasında.
+Modeller: Megazeka (yazım düzeltme), Megazeka-Sayı, Megazeka-Denklem, Megazeka-Kesir, Megazeka-Dikte, Megazeka-Pi, Megazeka-SVG ve Megazeka-Asistan. Aile özeti `src/data/family.ts`, uzman bölümleri `src/components/Chapters.tsx` dosyasında.
 
 ## Geliştirme
 
