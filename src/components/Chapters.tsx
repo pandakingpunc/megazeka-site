@@ -704,10 +704,10 @@ function ModelDikte() {
   ];
 
   const werRows: { label: string; value: number; shown: string }[] = [
-    { label: "kor1", value: 0.061, shown: "0,061" },
-    { label: "kor2", value: 0.085, shown: "0,085" },
-    { label: "kor2 · kendini düzeltme", value: 0.187, shown: "0,187" },
-    { label: "v1.4 · sentetik test", value: 0.011, shown: "0,011" },
+    { label: "kor1", value: 0.070, shown: "0,070" },
+    { label: "kor2", value: 0.073, shown: "0,073" },
+    { label: "kor2 · kendini düzeltme", value: 0.136, shown: "0,136" },
+    { label: "v1.6 · sentetik test", value: 0.013, shown: "0,013" },
   ];
 
   return (
@@ -742,7 +742,7 @@ function ModelDikte() {
         </ChapterLead>
 
         <Panel className="dictation-panel">
-          <ModuleLabel aside="söylenen → v1.4 çıktısı">Dikte provası</ModuleLabel>
+          <ModuleLabel aside="söylenen → v1.6 çıktısı">Dikte provası</ModuleLabel>
           <ol className="dictation-list">
             {dictations.map((row, index) => (
               <li className="dictation-row" key={index}>
@@ -759,7 +759,7 @@ function ModelDikte() {
                   <ArrowDown />
                 </span>
                 <div className="dictation-row__clean">
-                  <span className="dictation-row__tag">v1.4</span>
+                  <span className="dictation-row__tag">v1.6</span>
                   <p>{row.clean}</p>
                 </div>
               </li>
@@ -774,7 +774,7 @@ function ModelDikte() {
         <div className="module-gap grid gap-x-10 gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <ModuleLabel>WER</ModuleLabel>
-            <p className="big-ratio">0,085</p>
+            <p className="big-ratio">0,073</p>
             <p className="big-ratio__caption">
               kor2 kör kümesi. <span className="muted">Düşük olan iyi.</span>
             </p>
@@ -797,9 +797,10 @@ function ModelDikte() {
               ))}
             </ul>
             <p className="muted-caption">
-              Gerçek diktelerden oluşan yerel kümelerde WER <strong>0,148–0,168</strong> arasında.
-              Bu kümelerde not terimlerinin büyük çoğunluğu doğru yazıldı: örneğin{" "}
-              <strong>27/28</strong>, <strong>18/19</strong>.
+              5 gerçek dikte kümesinde WER <strong>0,141–0,177</strong> arasında (ortalama{" "}
+              <strong>0,155</strong>). Kişisel gerçek kümelerde not terimlerinin{" "}
+              <strong>82/86</strong>’sı doğru yazıldı (ör. <strong>12/12</strong>,{" "}
+              <strong>24/25</strong>).
             </p>
           </div>
         </div>
@@ -816,12 +817,12 @@ function ModelDikte() {
                     <code>Qwen3.5-4B</code> + QLoRA (r=16, alfa=32)
                   </span>,
                 ],
-                ["Sürüm", "v1.4"],
+                ["Sürüm", "v1.6"],
                 [
                   "Eğitim",
-                  "14.632 sentetik örnek; Colab L4’te 1.830 adım; 2 sa 22 dk",
+                  "14.672 sentetik örnek; Colab L4’te 1.834 adım; 2 sa 24 dk",
                 ],
-                ["Lisans", "Kod, veri ve adaptör MIT; taban Apache-2.0"],
+                ["Lisans", "Kod MIT; v1.6 veri ve ağırlık CC BY-NC-SA 4.0; taban Apache-2.0"],
               ]}
             />
           </div>
@@ -831,11 +832,10 @@ function ModelDikte() {
               title="Dürüst notlar"
               items={[
                 <>
-                  Birkaç kez karar değiştirilen cümlelerde vazgeçilen parçalar bazen çıktıda
-                  kalıyor.
+                  Sayıya boşluksuz bitişik kısaltma notlarında (ör. QN4) eşleşme kaçabiliyor.
                 </>,
                 <>
-                  Aynı sözle başlayan iki not birlikte verilince model bazen kısa olanı uyguluyor.
+                  Metin sonundaki anlamlı “Unuttum.” gibi ifadeler bazen silme komutu sanılabiliyor.
                 </>,
                 <>Yaklaşık 150 kelimeden uzun dikteleri parçalara bölün.</>,
               ]}
