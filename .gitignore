@@ -1,4 +1,6 @@
 node_modules/
 dist/
+.impeccable/
+PRODUCT.md
 *.log
 .DS_Store

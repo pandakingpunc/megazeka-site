@@ -1,86 +1,83 @@
-import { SevenStar } from "./primitives";
-
-const EVIDENCE: { no: string; title: string; text: string }[] = [
+const EVIDENCE = [
   {
     no: "01",
     title: "Kod",
-    text: "Eğitim, çıkarım ve değerlendirme kodu.",
+    text: "Eğitim, çıkarım ve değerlendirme kodu her depoda açık.",
   },
   {
     no: "02",
     title: "Değerlendirme kümeleri",
-    text: "Ölçüm hangi sorularla yapıldı; açık.",
+    text: "Ölçümün hangi sorularla yapıldığı birebir incelenebilir.",
   },
   {
     no: "03",
     title: "Ham çıktılar",
-    text: "Kaydedilmiş yanıtlar. Yalnızca özet skorlar değil.",
+    text: "Yalnızca özet skorlar değil, kaydedilmiş tam yanıtlar da paylaşılır.",
   },
   {
     no: "04",
     title: "Tekrar komutu",
-    text: "Bir sonucu kendi makinende yeniden üretme talimatı.",
+    text: "Her sonucu kendi makinenizde yeniden üretme talimatı yazılıdır.",
   },
 ];
 
 export function Method() {
   return (
-    <section id="yontem" className="method section" aria-labelledby="yontem-baslik">
-      <div className="shell">
-        <header className="method__head ">
-          <p className="eyebrow">
-            <span className="eyebrow__no">03</span>
-            Yöntem
-            <SevenStar className="eyebrow__star" />
-          </p>
-          <div className="method__head-grid">
-            <h2 id="yontem-baslik" className="section-title">
-              İddia değil,{" "}
-              <br />
-              <em>ölçüm.</em>
-            </h2>
-            <p className="method__lead">
-              Her depoda kod, değerlendirme kümeleri, kaydedilmiş ham çıktılar ve ölçümü yeniden
-              çalıştırma komutları bulunur. Bu sayfadaki sayılar da ilgili depoların
-              değerlendirmelerinden olduğu gibi aktarıldı.
-            </p>
-          </div>
-        </header>
-
-        <ol className="evidence ">
-          {EVIDENCE.map((item) => (
-            <li className="evidence__item" key={item.no}>
-              <span className="evidence__no" aria-hidden="true">
-                {item.no}
-              </span>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ol>
-
-        <div className="method__places ">
-          <div>
-            <p className="method__places-label">Eğitim</p>
-            <p className="method__places-big">RTX 4060 · 8 GB</p>
-            <p className="method__places-sub">ve Colab Pro L4</p>
-          </div>
-          <div>
-            <p className="method__places-label">Çalışma</p>
-            <p className="method__places-big">Yerelde.</p>
-            <p className="method__places-sub">Çevrimdışı; ücretli API yok.</p>
-          </div>
-          <div>
-            <p className="method__places-label">Kanıt</p>
-            <p className="method__places-big">Açık.</p>
-            <p className="method__places-sub">Kod, veri, ham çıktı, komut.</p>
-          </div>
-        </div>
-
-        <p className="method__note ">
-          Lisanslar uzmana göre değişiyor; her dosyanın künyesinde tek tek yazılı. Ortak payda:
-          yerelde eğitildi, çevrimdışı çalışır, ölçümü tekrarlanabilir.
+    <section id="yontem" className="docs-section" aria-labelledby="yontem-baslik">
+      <header className="docs-section__header">
+        <h2 id="yontem-baslik" className="docs-section__title">
+          İddia değil, ölçüm.
+        </h2>
+        <p className="docs-section__lead">
+          Her depoda kod, değerlendirme kümeleri, kaydedilmiş ham çıktılar ve ölçümü yeniden
+          çalıştırma komutları bulunur. Bu sayfadaki sayılar da ilgili depoların
+          değerlendirmelerinden olduğu gibi aktarıldı.
         </p>
+      </header>
+
+      <ol className="evidence-grid">
+        {EVIDENCE.map((item) => (
+          <li className="evidence-card" key={item.no}>
+            <span className="evidence-card__no">{item.no}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="summary-trio">
+        <div className="summary-cell">
+          <p className="summary-cell__label">Eğitim</p>
+          <p className="summary-cell__value">RTX 4060 · 8 GB ve Colab Pro L4</p>
+          <p className="summary-cell__desc">Büyük veri merkezi kümeleri olmadan, tüketici donanımıyla.</p>
+        </div>
+        <div className="summary-cell">
+          <p className="summary-cell__label">Çalışma</p>
+          <p className="summary-cell__value">Yerelde ve çevrimdışı</p>
+          <p className="summary-cell__desc">Ağırlıkları indirdikten sonra ücretli API bağlantısı yok.</p>
+        </div>
+        <div className="summary-cell">
+          <p className="summary-cell__label">Lisanslar</p>
+          <p className="summary-cell__value">Kod MIT · Veri/ağırlık modele göre</p>
+          <p className="summary-cell__desc">Her uzmanın lisans ayrıntısı kendi künyesinde yazılıdır.</p>
+        </div>
+      </div>
+
+      <div id="limitler" className="callout callout--warn" style={{ marginTop: 22 }}>
+        <h3 className="callout__title">Limitler &amp; Başarısız Deneyler</h3>
+        <ul className="callout__list">
+          <li>
+            <strong>Megazeka-SVG (v1.2 beta):</strong> 50 test görselinde ön plan IoU{" "}
+            <strong>0,30</strong>’da kaldı, yazıdan SVG’de taban modelin gerisinde. Hedefe
+            ulaşılamadığı için kaynak ayrılmıyor; yine de tüm kod ve v1.3 GRPO hazırlığı açık.
+          </li>
+          <li>
+            <strong>İstatistiksel şeffaflık:</strong> Megazeka v3.2 → v4 farkının gürültü
+            sınırında olduğu (<code>p=0,18</code>), Denklem’de sağlamaya körü körüne
+            güvenilmemesi gerektiği ve Dikte’de 150 kelime sınırı her uzmanın dosyasında açıkça
+            yazılıdır.
+          </li>
+        </ul>
       </div>
     </section>
   );

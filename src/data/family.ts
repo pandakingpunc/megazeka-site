@@ -1,147 +1,256 @@
-export type Theme = "light" | "dark";
+export type ModelStatus = "stable" | "beta-stopped";
+
+export type ProofLine = {
+  input: string;
+  output: string;
+  note?: string;
+};
 
 export type FamilyMember = {
   id: string;
   no: string;
+  tabLabel: string;
+  shortName: string;
   displayName: string;
-  /** Chapter masthead: small "Megazeka" prefix above the big name. */
-  showPrefix: boolean;
-  titleName: string;
   task: string;
   taskLong: string;
   base: string;
+  baseShort: string;
   version: string;
+  metricShort: string;
   highlight: string;
-  accent: string;
-  accentDark?: string;
-  onAccent: string;
-  glyph: string;
-  theme: Theme;
-  /** Actual chapter background; dark for the two night chapters. */
-  tint: string;
+  status: ModelStatus;
+  statusLabel: string;
+  verifyNote: string;
+  proofLines: ProofLine[];
+  repoUrl: string;
+  primaryLinks: { label: string; href: string }[];
+  keywords: string[];
 };
 
 export const FAMILY: FamilyMember[] = [
   {
     id: "megazeka",
     no: "01",
+    tabLabel: "Yazım",
+    shortName: "Megazeka v4",
     displayName: "Megazeka",
-    showPrefix: false,
-    titleName: "Megazeka",
     task: "Yazım düzeltme",
     taskLong: "Türkçe yazım düzeltme",
     base: "google/byt5-base + LoRA (r=16)",
+    baseShort: "ByT5-base · LoRA r=16",
     version: "v4",
+    metricShort: "%79,3 (%81,6 sözlükle)",
     highlight: "Donmuş testte tam eşleşme %79,3; sözlük katmanıyla %81,6",
-    accent: "#D6432A",
-    onAccent: "#F1EBDD",
-    glyph: "¶",
-    theme: "light",
-    tint: "#F2ECDF",
+    status: "stable",
+    statusLabel: "Kararlı",
+    verifyNote:
+      "Megazeka v4 | Donmuş test tam eşleşme %79,3, sözlükle %81,6 | 10,76M / 592,4M eğitilen parametre | Çevrimdışı Tkinter",
+    proofLines: [
+      { input: "gidicem", output: "gideceğim" },
+      { input: "yanlız", output: "yalnız" },
+      { input: "Ankaraya", output: "Ankara’ya" },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka" },
+      { label: "Model", href: "https://huggingface.co/pandakingpunc/megazeka-byt5-tr-spellfix" },
+      { label: "Veri", href: "https://huggingface.co/datasets/pandakingpunc/megazeka-tr-spellfix-pairs" },
+    ],
+    keywords: ["yazım", "spellfix", "byt5", "lora", "tk", "tkinter", "gidicem", "sözlük"],
   },
   {
     id: "sayi",
     no: "02",
+    tabLabel: "Sayı",
+    shortName: "Sayı v3.0",
     displayName: "Megazeka-Sayı",
-    showPrefix: true,
-    titleName: "Sayı",
     task: "Sayı normalleştirme",
     taskLong: "Sözle yazılmış sayıları rakama çevirme (ITN)",
     base: "google/byt5-base + LoRA (r=32)",
+    baseShort: "ByT5-base · LoRA r=32",
     version: "v3.0",
+    metricShort: "602 / 627 (%96,0)",
     highlight: "Elle etiketlenmiş 627 gerçek cümlenin 602’si doğru",
-    accent: "#2B49D9",
-    onAccent: "#F1EBDD",
-    glyph: "7",
-    theme: "light",
-    tint: "#E9EAF1",
+    status: "stable",
+    statusLabel: "Kararlı",
+    verifyNote:
+      "Megazeka-Sayı v3.0 | 602/627 gerçek cümle doğru | Yeni seçim %95,5 · Gizli küme 3 %97,6 | RTX 4060 3 sa 40 dk",
+    proofLines: [
+      { input: "toplam bin iki yüz elli lira elli kuruş", output: "toplam 1.250,50 TL" },
+      { input: "yüzde on iki buçuk indirim", output: "%12,5 indirim" },
+      { input: "akşam yemeğini yedi", output: "akşam yemeğini yedi (değişmez)" },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka-sayi",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-sayi" },
+      { label: "Model", href: "https://huggingface.co/pandakingpunc/megazeka-sayi-byt5-tr-itn" },
+      { label: "Veri", href: "https://huggingface.co/datasets/pandakingpunc/megazeka-sayi-tr-itn-pairs" },
+    ],
+    keywords: ["sayı", "itn", "rakam", "tdk", "yedi", "fiil", "byt5", "normalleştirme"],
   },
   {
     id: "denklem",
     no: "03",
+    tabLabel: "Denklem",
+    shortName: "Denklem v1.0",
     displayName: "Megazeka-Denklem",
-    showPrefix: true,
-    titleName: "Denklem",
     task: "Denklem çözme",
     taskLong: "Birinci dereceden denklemleri adım adım çözme",
     base: "Qwen2.5-1.5B-Instruct + QLoRA",
+    baseShort: "Qwen2.5-1.5B · QLoRA",
     version: "v1.0",
+    metricShort: "Test B 600/600 · 24/24",
     highlight: "Test B’de 600/600, elle yazılmış 24 soruda 24/24",
-    accent: "#D9A01C",
-    accentDark: "#F0BE55",
-    onAccent: "#171512",
-    glyph: "x",
-    theme: "dark",
-    tint: "#171512",
+    status: "stable",
+    statusLabel: "Kararlı",
+    verifyNote:
+      "Megazeka-Denklem v1.0 | Test A 498/500 · Test B 600/600 · Dağılım dışı 24/24 | RTX 4060 ~65 dk",
+    proofLines: [
+      { input: "bunu çözer misin 3(x+53)=4(x+62)", output: "3x + 159 = 4x + 248 -> -x = 89" },
+      { input: "Sonuç", output: "x = -89" },
+      { input: "Sağlama", output: "3·(-36) = -108, 4·(-27) = -108 (Eşit)" },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka-denklem",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-denklem" },
+      { label: "Model", href: "https://huggingface.co/pandakingpunc/megazeka-denklem-qwen2.5-1.5b-tr" },
+      { label: "Veri", href: "https://huggingface.co/datasets/pandakingpunc/megazeka-denklem-tr-steps" },
+    ],
+    keywords: ["denklem", "cebir", "qwen", "sağlama", "matematik", "adım adım"],
   },
   {
     id: "kesir",
     no: "04",
+    tabLabel: "Kesir",
+    shortName: "Kesir v2.0",
     displayName: "Megazeka-Kesir",
-    showPrefix: true,
-    titleName: "Kesir",
     task: "Kesir çözme",
     taskLong: "Kesir işlemleri ve sözel kesir problemleri",
-    base: "Qwen3.5-4B + QLoRA",
+    base: "unsloth/Qwen3.5-4B + QLoRA",
+    baseShort: "Qwen3.5-4B · QLoRA",
     version: "v2.0",
+    metricShort: "119 / 120 (%99,2)",
     highlight: "120 soruluk kör sınavda 119 doğru son değer (%99,2)",
-    accent: "#1E7C5D",
-    onAccent: "#F1EBDD",
-    glyph: "½",
-    theme: "light",
-    tint: "#E8EDE6",
+    status: "stable",
+    statusLabel: "Kararlı",
+    verifyNote:
+      "Megazeka-Kesir v2.0 | Kör sınav 119/120 (%99,2) · Çakışmasız 112/113 · Türkçe dışı yanıt 0 | Colab Pro L4",
+    proofLines: [
+      { input: "3/4 + 1/2", output: "Ortak payda 4 -> 3/4 + 2/4 -> Sonuç: 5/4" },
+      { input: "(7/18 + 11/24) * 8/19 = ?", output: "Sonuç: 61/171" },
+      { input: "Bir buçuk metrelik telin dokuzda dördü kaç metre?", output: "Sonuç: 2/3" },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka-kesir",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-kesir" },
+      { label: "Model", href: "https://huggingface.co/pandakingpunc/megazeka-kesir-tr" },
+      { label: "Veri", href: "https://huggingface.co/datasets/pandakingpunc/megazeka-kesir-tr-steps" },
+    ],
+    keywords: ["kesir", "payda", "rasyonel", "sözel", "qwen3.5", "problem"],
   },
   {
     id: "dikte",
     no: "05",
+    tabLabel: "Dikte",
+    shortName: "Dikte v1.6",
     displayName: "Megazeka-Dikte",
-    showPrefix: true,
-    titleName: "Dikte",
     task: "Dikte temizleme",
-    taskLong: "Dikte metnini temizleme",
-    base: "Qwen3.5-4B + QLoRA",
+    taskLong: "Dikte metnini temizleme ve terim düzeltme",
+    base: "Qwen3.5-4B + QLoRA (r=16, alfa=32)",
+    baseShort: "Qwen3.5-4B · QLoRA",
     version: "v1.6",
-    highlight: "kor2 WER 0,073 · 5 gerçek küme ort. 0,155",
-    accent: "#8A3F9B",
-    accentDark: "#C79BE0",
-    onAccent: "#F1EBDD",
-    glyph: "…",
-    theme: "dark",
-    tint: "#191319",
+    metricShort: "kor2 WER 0,073 · ort. 0,155",
+    highlight: "kor2 WER 0,073 · 5 gerçek küme ort. 0,155 · 82/86 not",
+    status: "stable",
+    statusLabel: "Kararlı",
+    verifyNote:
+      "Megazeka-Dikte v1.6 | kor2 WER 0,073 · 5 gerçek küme ort. 0,155 · 82/86 kullanıcı notu | CC BY-NC-SA 4.0",
+    proofLines: [
+      {
+        input: "raporu müdüre gönderdim bir de muhasebeye kopya atayım diyecektim ama boş ver onu sil",
+        output: "Raporu müdüre gönderdim.",
+      },
+      {
+        input: "kul- kullanma kılavuzunu bul- bulamadım da internetten bak- bakacağım",
+        output: "Kullanma kılavuzunu bulamadım da internetten bakacağım.",
+      },
+      {
+        input: "kodları gitapa attım verçelde otomatik yayınlandı",
+        output: "Kodları GitHub’a attım, Vercel’de otomatik yayınlandı.",
+        note: "not: Vercel, GitHub",
+      },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka-dikte",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-dikte" },
+      { label: "LoRA", href: "https://huggingface.co/pandakingpunc/megazeka-dikte-tr" },
+      { label: "GGUF", href: "https://huggingface.co/pandakingpunc/megazeka-dikte-tr-GGUF" },
+      { label: "Veri", href: "https://huggingface.co/datasets/pandakingpunc/megazeka-dikte-tr-pairs" },
+      { label: "Windows uygulaması", href: "https://github.com/pandakingpunc/megazeka-dikte-app" },
+    ],
+    keywords: ["dikte", "whisper", "wer", "gguf", "ses", "konuşma", "terim", "not", "windows"],
   },
   {
     id: "pi",
     no: "06",
+    tabLabel: "Pi",
+    shortName: "Pi v1.0",
     displayName: "Megazeka-Pi",
-    showPrefix: true,
-    titleName: "Pi",
     task: "Çember ve daire",
-    taskLong: "Çember ve daire problemleri, π kuralıyla",
-    base: "Qwen3.5-4B + QLoRA",
+    taskLong: "Çember ve daire problemleri, katı π kuralıyla",
+    base: "unsloth/Qwen3.5-4B + QLoRA",
+    baseShort: "Qwen3.5-4B · QLoRA",
     version: "v1.0",
-    highlight: "Kör testte 118/120, π kuralı ihlali 0",
-    accent: "#0F8793",
-    onAccent: "#F1EBDD",
-    glyph: "π",
-    theme: "light",
-    tint: "#E4EEEA",
+    metricShort: "118 / 120 · π ihlali 0",
+    highlight: "Kör testte 118/120, eğitim dışı 56/56, π kuralı ihlali 0",
+    status: "stable",
+    statusLabel: "Kararlı",
+    verifyNote:
+      "Megazeka-Pi v1.0 | Kör gercek1 118/120 · Eğitim dışı 56/56 · 368/368 ara eşitlik · π ihlali 0",
+    proofLines: [
+      { input: "Yarıçapı 7 cm olan dairenin alanı? (π = 3)", output: "Cevap: 147 cm²" },
+      { input: "r = 6 cm olan dairenin alanı?", output: "Cevap: 36π cm² (π verilmediği için bırakılır)" },
+      { input: "r = 9 cm, merkez açısı 120° dilimin çevresi?", output: "Cevap: 6π + 18 cm" },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka-pi",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-pi" },
+      { label: "Model", href: "https://huggingface.co/pandakingpunc/megazeka-pi-tr" },
+      { label: "Veri", href: "https://huggingface.co/datasets/pandakingpunc/megazeka-pi-tr-steps" },
+    ],
+    keywords: ["pi", "çember", "daire", "alan", "çevre", "dilim", "yarıçap", "geometri"],
   },
   {
     id: "svg",
     no: "07",
+    tabLabel: "SVG",
+    shortName: "SVG v1.2 beta",
     displayName: "Megazeka-SVG",
-    showPrefix: true,
-    titleName: "SVG",
     task: "SVG çizme",
-    taskLong: "Görselden ve yazıdan SVG çizme",
+    taskLong: "Görselden ve yazıdan SVG çizme denemesi",
     base: "google/gemma-4-E4B-it + LoRA",
+    baseShort: "Gemma-4-E4B · LoRA",
     version: "v1.2 (beta)",
-    highlight: "Hedefe ulaşılamadı: ön plan IoU 0,30",
-    accent: "#C1437A",
-    onAccent: "#F1EBDD",
-    glyph: "◇",
-    theme: "light",
-    tint: "#F2E7E9",
+    metricShort: "IoU 0,30 (hedef tutmadı)",
+    highlight: "Hedefe ulaşılamadı: ön plan IoU 0,30 · XML/render %100",
+    status: "beta-stopped",
+    statusLabel: "Beta / Durduruldu",
+    verifyNote:
+      "Megazeka-SVG v1.2 (beta) | Hedefe ulaşılamadı: ön plan IoU 0,30 · SSIM 0,541 · XML %100 | Açık kaynak bırakıldı",
+    proofLines: [
+      { input: "hedef: kalp (128×128 <path>)", output: "v1.2: eğik oval — renk/konum var, biçim kaçıyor" },
+      { input: "hedef: sağa ok", output: "v1.2: kaba üçgen" },
+      { input: "hedef: beş köşeli yıldız", output: "v1.2: parçalanmış yıldız (ön plan IoU 0,30)" },
+    ],
+    repoUrl: "https://github.com/pandakingpunc/megazeka-svg",
+    primaryLinks: [
+      { label: "GitHub", href: "https://github.com/pandakingpunc/megazeka-svg" },
+      { label: "LoRA", href: "https://huggingface.co/pandakingpunc/megazeka-svg" },
+      { label: "GGUF + mmproj", href: "https://huggingface.co/pandakingpunc/megazeka-svg-GGUF" },
+      { label: "Masaüstü uygulaması", href: "https://github.com/pandakingpunc/megazeka-svg-app" },
+    ],
+    keywords: ["svg", "gemma", "iou", "grpo", "vektör", "beta", "başarısız", "çizim"],
   },
 ];
 
@@ -161,3 +270,63 @@ export const AUTHOR = {
 };
 
 export const ASISTAN_REPO = "https://github.com/pandakingpunc/megazeka-asistan";
+
+export type SearchEntry = {
+  id: string;
+  href: string;
+  group: string;
+  title: string;
+  subtitle: string;
+  keywords: string;
+};
+
+export const SEARCH_INDEX: SearchEntry[] = [
+  {
+    id: "genel-bakis",
+    href: "#top",
+    group: "Başlangıç",
+    title: "Genel Bakış ve Kanıt Paneli",
+    subtitle: "Türkçe için yedi küçük uzman model, canlı girdi/çıktı paneli",
+    keywords: "genel bakış başlangıç kanıt paneli özet mega zeka",
+  },
+  {
+    id: "aile-fihristi",
+    href: "#aile",
+    group: "Başlangıç",
+    title: "Model Fihristi ve Performans Ölçümleri",
+    subtitle: "Yedi uzmanın taban model, sürüm ve skor karşılaştırması",
+    keywords: "fihrist tablo skor karşılaştırma aile",
+  },
+  ...FAMILY.map((m) => ({
+    id: m.id,
+    href: `#${m.id}`,
+    group: "Uzmanlar",
+    title: `${m.no} · ${m.displayName} (${m.version})`,
+    subtitle: `${m.taskLong} — ${m.metricShort}`,
+    keywords: `${m.displayName} ${m.taskLong} ${m.base} ${m.version} ${m.keywords.join(" ")}`.toLowerCase(),
+  })),
+  {
+    id: "asistan",
+    href: "#asistan",
+    group: "Uygulama",
+    title: "Megazeka-Asistan (v0.1.0 · Windows)",
+    subtitle: "Whisper → Megazeka-Sayı → Megazeka-Dikte → Gemma 4 yerel sesli zincir",
+    keywords: "asistan mikrofon sesli whisper gemma openai api yerel windows",
+  },
+  {
+    id: "yontem",
+    href: "#yontem",
+    group: "Yöntem",
+    title: "Ölçüm ve Kanıt İlkeleri",
+    subtitle: "Kod, değerlendirme kümeleri, ham çıktılar, tekrar komutu",
+    keywords: "yöntem kanıt kod ham çıktı tekrar rtx 4060 l4 lisans",
+  },
+  {
+    id: "limitler",
+    href: "#limitler",
+    group: "Yöntem",
+    title: "Limitler & Başarısız Deneyler",
+    subtitle: "Megazeka-SVG IoU 0,30 ve tüm uzmanların dürüst sınır notları",
+    keywords: "limit sınır hata başarısız svg iou p=0,18 dürüst notlar",
+  },
+];
