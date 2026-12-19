@@ -73,9 +73,9 @@ export function Method() {
           </li>
           <li>
             <strong>İstatistiksel şeffaflık:</strong> Megazeka v3.2 → v4 farkının gürültü
-            sınırında olduğu (<code>p=0,18</code>), Denklem’de sağlamaya körü körüne
-            güvenilmemesi gerektiği ve Dikte’de 150 kelime sınırı her uzmanın dosyasında açıkça
-            yazılıdır.
+            sınırında olduğu (<code>p=0,18</code>; v5’te <code>p=5,5e-15</code> ile aşıldı),
+            Denklem’de sağlamaya körü körüne güvenilmemesi gerektiği ve Dikte’de 150 kelime sınırı
+            her uzmanın dosyasında açıkça yazılıdır.
           </li>
         </ul>
       </div>

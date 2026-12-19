@@ -36,7 +36,7 @@ export function Header({
               <span className="brand-link__name">Mega Zeka</span>
               <span className="brand-link__dot" aria-hidden="true" />
             </span>
-            <span className="brand-link__sub">v4 · {AUTHOR.name}</span>
+            <span className="brand-link__sub">v5 · {AUTHOR.name}</span>
           </a>
         </div>
 

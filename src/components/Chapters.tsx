@@ -135,6 +135,7 @@ function ModelMegazeka() {
     ["gidicem", "gideceğim"],
     ["yanlız", "yalnız"],
     ["Ankaraya", "Ankara’ya"],
+    ["kılavyeyi evde unuttum", "klavyeyi evde unuttum"],
   ];
 
   return (
@@ -146,13 +147,15 @@ function ModelMegazeka() {
 
       <div className="dossier__prose">
         <p>
-          Megazeka, Türkçe metinlerdeki yazım yanlışlarını ve konuşma diline kaymış yazımları
-          düzeltir: “gidicem” → “gideceğim”, “yanlız” → “yalnız”, “Ankaraya” → “Ankara’ya”.
+          Megazeka, Türkçe metinlerdeki yazım yanlışlarını, fonetik hataları ve konuşma diline
+          kaymış yazımları düzeltir: “gidicem” → “gideceğim”, “yanlız” → “yalnız”, “Ankaraya” →
+          “Ankara’ya”.
         </p>
         <p>
           Bayt düzeyinde çalışan ByT5, Türkçe eklerdeki hataları da yakalar. Model, çevrimdışı
-          çalışan bir Tkinter masaüstü arayüzüyle gelir. Eğitim amaçlı küçük bir deneydir; kusursuz
-          bir yazım denetleyicisi değildir.
+          çalışan bir Tkinter masaüstü arayüzüyle ve <code>llama.cpp</code> uyumlu bayt-birebir{" "}
+          <code>GGUF</code> paketleriyle gelir. Eğitim amaçlı küçük bir deneydir; kusursuz bir
+          yazım denetleyicisi değildir.
         </p>
       </div>
 
@@ -160,7 +163,7 @@ function ModelMegazeka() {
         <div className="docs-panel">
           <div className="panel-label">
             <span>Düzeltme provası</span>
-            <span className="panel-label__aside">konuşma dili → yazı dili</span>
+            <span className="panel-label__aside">konuşma dili &amp; fonetik → yazı dili</span>
           </div>
           <ol className="io-list">
             {corrections.map(([wrong, right]) => (
@@ -177,42 +180,45 @@ function ModelMegazeka() {
 
         <div className="docs-panel docs-panel--white">
           <div className="panel-label">
-            <span>v4 ne değiştirdi?</span>
-            <span className="panel-label__aside">v3.2 → v4 + sözlük</span>
+            <span>v5 ne değiştirdi?</span>
+            <span className="panel-label__aside">v4 → v5 + sözlük</span>
           </div>
           <p className="metric-stat">
-            +3,5 <span>puan</span>
+            +8,3 <span>puan</span>
           </p>
           <p className="metric-desc">
-            Taban <code>google/byt5-small</code>’dan <code>google/byt5-base</code>’e büyütüldü.
-            7.000 adım, 70.831 çift üzerinde eğitildi; isteğe bağlı <code>--dictionary</code>{" "}
-            katmanıyla donmuş testte tam eşleşme %78,1’den %81,6’ya çıktı.
+            Taban <code>google/byt5-base</code> korunup veri 3,2 kat büyütüldü (226.789 fonetik ve
+            modern Türkçe çift) ve LoRA <code>r=64</code> kapasitesine çıkarıldı. Colab Pro L4’te
+            17.718 adımda eğitildi; donmuş testte tam eşleşme %79,3’ten %87,6’ya,{" "}
+            <code>--dictionary</code> katmanıyla %88,2’ye (WER %2,98) sıçradı.
           </p>
           <div
             role="img"
-            aria-label="Eğitilen parametre oranı: 10.764.288 / 592.417.536, yaklaşık yüzde 1,8."
+            aria-label="Eğitilen parametre oranı: 43.057.152 / 624.710.400, yaklaşık yüzde 6,9."
           >
             <div className="meter-meta">
-              <span>Eğitilen parametre (LoRA r=16)</span>
-              <span>10.764.288 / 592.417.536 (≈ %1,8)</span>
+              <span>Eğitilen parametre (LoRA r=64)</span>
+              <span>43.057.152 / 624.710.400 (≈ %6,9)</span>
             </div>
             <div className="meter-track" aria-hidden="true">
-              <div className="meter-fill" style={{ width: "4%" }} />
+              <div className="meter-fill" style={{ width: "7%" }} />
             </div>
           </div>
         </div>
       </div>
 
       <DocsTable
-        caption="Megazeka yazım düzeltme sonuçları: v3.2, v4 ve v4 + sözlük karşılaştırması."
-        head={["Küme", "v3.2", "v4", "v4 + sözlük"]}
-        highlightCol={3}
+        caption="Megazeka yazım düzeltme sonuçları: v3.2, v4, v5 ve v5 + sözlük karşılaştırması."
+        head={["Küme", "v3.2", "v4", "v5", "v5 + sözlük"]}
+        highlightCol={4}
         rows={[
-          ["Donmuş test tam eşleşme (1.128)", "%78,1", "%79,3", "%81,6"],
-          ["Donmuş test düzenleme F1", "0,909", "0,907", "0,913"],
-          ["challenge3 (84)", "59", "73", "74"],
-          ["challenge4 (90)", "30", "62", "75"],
-          ["challenge5 (70)", "—", "44", "59"],
+          ["Donmuş test tam eşleşme (1.128)", "%78,1", "%79,3", "%87,6", "%88,2"],
+          ["Donmuş test düzenleme F1", "0,909", "0,907", "0,946", "0,948"],
+          ["Donmuş test WER ↓", "%5,87", "%5,67", "%3,21", "%2,98"],
+          ["challenge3 (84)", "59", "73", "79", "79"],
+          ["challenge4 (90)", "30", "62", "70", "82"],
+          ["challenge5 — kör (70)", "—", "44", "59", "64"],
+          ["challenge6 — yeni kör (80)", "—", "53", "76", "78"],
         ]}
       />
 
@@ -223,12 +229,12 @@ function ModelMegazeka() {
             [
               "Taban model",
               <>
-                <code>google/byt5-base</code> + LoRA (r=16)
+                <code>google/byt5-base</code> + LoRA (r=64) · GGUF
               </>,
             ],
-            ["Sürüm", "v4"],
-            ["Arayüz", "Tkinter; çevrimdışı çalışır"],
-            ["Lisans", "Kod MIT; Common Voice cümleleri CC0-1.0"],
+            ["Sürüm", "v5"],
+            ["Çalıştırma", "Tkinter (çevrimdışı) · llama.cpp GGUF (F16 / Q8_0 / Q4_K_M)"],
+            ["Lisans", "Kod MIT · v5 ağırlık/GGUF/veri CC BY-NC-SA 4.0"],
           ]}
         />
 
@@ -236,22 +242,27 @@ function ModelMegazeka() {
           <h4 className="callout__title">Dürüst notlar</h4>
           <ul className="callout__list">
             <li>
-              <strong>Sözlük katmanı</strong> bazen yanlış adayı seçiyor:{" "}
-              <code>asensörü → sensörü</code>.
+              v4’teki sözlük ve marka kusurları (<code>asensörü → sensörü</code>,{" "}
+              <code>Netflix → Netfliz</code>) giderildi; yine de iki düzenlemelik veya çözümleyicinin
+              geçerli saydığı birkaç sözcük (<code>mesala</code>, <code>sitili</code>,{" "}
+              <code>profitörol</code>) kaçabiliyor.
             </li>
             <li>
-              İki düzenleme uzaklığındaki hatalar kaçabiliyor: <code>dikdörgen</code>.
+              Kör <code>challenge5</code>’teki 6 başarısızlığın 2’si, modelin küçük harfli test
+              hedefini doğru marka yazımına çevirmesi (<code>Whatsapp → WhatsApp</code>,{" "}
+              <code>github → GitHub</code>).
             </li>
             <li>
-              Marka adlarını bozabiliyor: <code>Netflix → Netfliz</code>.
+              Donmuş testte temiz cümle bozma 282 temiz cümlede 6’dan 8’e (%2,8) çıktı.
             </li>
             <li>
-              Donmuş testte v3.2 → v4 farkı gürültü sınırında (<code>p=0,18</code>); sözlük
-              katmanının katkısı ise anlamlı (<code>p=0,0001</code>).
+              v4 → v5 sıçraması istatistiksel olarak çok anlamlı: donmuş test{" "}
+              <code>p = 5,5e-15</code> (117 kazanç / 26 kayıp), yeni kör <code>challenge6</code>{" "}
+              <code>p = 1,9e-6</code> (20 kazanç / 0 kayıp).
             </li>
           </ul>
           <p className="callout__note">
-            Eski sürümler: <code>revision="v3.2"</code> … <code>"v1"</code>
+            Eski sürümler: <code>revision="v4"</code> … <code>"v1"</code>
           </p>
         </div>
       </div>
