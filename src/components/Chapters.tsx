@@ -278,10 +278,10 @@ function ModelSayi() {
   const m = SAYI;
   const itnRows: [string, string][] = [
     ["toplam bin iki yüz elli lira elli kuruş", "toplam 1.250,50 TL"],
-    ["yüzde on iki buçuk indirim", "%12,5 indirim"],
-    ["saat on dört otuzda görüşelim", "saat 14.30’da görüşelim"],
-    ["sekiz kasım iki bin yirmi altıda doğdu", "8 Kasım 2026’da doğdu"],
-    ["akşam yemeğini yedi", "akşam yemeğini yedi (değişmez)"],
+    ["merkez bankası politika faizini yüzde kırk iki virgül beşe çekti", "merkez bankası politika faizini %42,5’e çekti"],
+    ["saat sekiz saat sekiz buçukta orada olurum", "saat 8 saat 8.30’da orada olurum"],
+    ["kahvaltıyı yediyi çeyrek geçe yaptık", "kahvaltıyı 7’yi çeyrek geçe yaptık"],
+    ["akşam yemeğini yedi / bu iş dört dörtlük oldu", "değişmez"],
   ];
 
   return (
@@ -294,11 +294,14 @@ function ModelSayi() {
       <div className="dossier__prose">
         <p>
           Megazeka-Sayı, ses tanıma sistemlerinin sözle yazdığı sayıları TDK kurallarına uygun rakam
-          biçimine çevirir; sayı olmayan metne dokunmamaya çalışır.
+          biçimine çevirir; sayı olmayan metne dokunmamaya çalışır. v4.0 ile finans, teknoloji,
+          Whisper konuşma tekrarları, kelime-içi sayı tuzakları ve 691 atasözü/deyim kapsama alındı;
+          bayt-birebir <code>llama.cpp</code> GGUF paketleri eklendi.
         </p>
         <p>
           Asıl zorluk bağlamı ayırt etmek: “yedi” hem sayı hem fiil olabilir, “ona” hem 10 hem
-          zamir. Bağlama bakmayan bir kural sistemi “yemeğini 7” yazar.
+          zamir, “kahvaltı” içinde “altı” geçer. Bağlama bakmayan bir kural sistemi “yemeğini 7”
+          yazar.
         </p>
       </div>
 
@@ -336,28 +339,45 @@ function ModelSayi() {
 
         <div className="docs-panel docs-panel--white">
           <div className="panel-label">
-            <span>Ölçüm titizliği</span>
-            <span className="panel-label__aside">v3.0 · koruma filtresiyle</span>
+            <span>v4.0 ne değiştirdi?</span>
+            <span className="panel-label__aside">v3.0 → v4.0 · yeni kör küme</span>
           </div>
           <p className="metric-stat">
-            602 <span>/ 627</span>
+            +13,1 <span>puan</span>
           </p>
           <p className="metric-desc">
-            Elle etiketlenmiş gerçek cümlenin tamamı doğru (v2.5’te 590/627).
+            Veri 242.293 çifte, LoRA <code>r=64</code> kapasitesine çıkarıldı. Yeni kör{" "}
+            <code>challenge4</code> (160 modern/ASR/tuzak) kümesinde doğruluk %83,1’den{" "}
+            <strong>%96,25</strong>’e sıçradı; yanlış dönüşüm oranı <strong>%19,1’den %4,3’e</strong>{" "}
+            (4,4×) indi.
           </p>
           <ul className="callout__list">
             <li>
-              <strong>189/198 (%95,5)</strong> — yeni seçim kümesinde doğru.
+              <strong>773/796 (%97,1)</strong> — dört gerçek Common Voice kümesinin toplamı (v3.0: 763/796).
             </li>
             <li>
-              Yanlış dönüşüm oranı <strong>%9,2</strong>’den <strong>%5,0</strong>’e indi.
+              <strong>233/233 (%100)</strong> — <code>challenge1..3</code> kümelerinde sıfır hata.
             </li>
             <li>
-              Elle yazılmış gizli küme 3’te tam eşleşme <strong>%97,6</strong>.
+              <strong>20/20</strong> — <code>F16 / Q8_0 / Q4_K_M</code> GGUF paketleri <code>llama-completion</code> ile bayt-birebir doğrulandı.
             </li>
           </ul>
         </div>
       </div>
+
+      <DocsTable
+        caption="Megazeka-Sayı sonuçları: v2.5, v3.0 ve v4.0 karşılaştırması (koruma filtresiyle)."
+        head={["Küme", "v2.5", "v3.0", "v4.0"]}
+        highlightCol={3}
+        rows={[
+          ["challenge4 — yeni kör modern/ASR (160)", "—", "%83,12 (yd %19,1)", "%96,25 (yd %4,3)"],
+          ["gercek4 — yeni kör Common Voice (169)", "—", "%95,27 (yd %3,9)", "%96,45 (yd %2,6)"],
+          ["Gerçek 1–3 toplamı (627)", "590 (%94,1)", "602 (%96,0)", "610 (%97,3)"],
+          ["challenge1..3 toplamı (233)", "224 (%96,1)", "227 (%97,4)", "233 (%100,0)"],
+          ["test-v2 / test-v3 (1.400 / 5.494)", "%97,7 / %97,6", "%98,9 / %98,9", "%99,93 / %99,47"],
+          ["test-v4 — yeni ayrık test (3.800)", "—", "—", "%99,16 (CER %0,10)"],
+        ]}
+      />
 
       <div className="dossier__meta-grid">
         <FactGrid
@@ -366,30 +386,37 @@ function ModelSayi() {
             [
               "Taban model",
               <>
-                <code>google/byt5-base</code> + LoRA (r=32)
+                <code>google/byt5-base</code> + LoRA (r=64) · GGUF
               </>,
             ],
-            ["Sürüm", "v3.0"],
-            ["Veri", "142.439 eğitim satırı"],
-            ["Eğitim", "9.000 adım; RTX 4060’ta yaklaşık 3 sa 40 dk"],
-            ["Lisans", "Kod ve LoRA MIT; taban Apache-2.0; Common Voice CC0-1.0"],
+            ["Sürüm", "v4.0"],
+            ["Veri", "242.293 eğitim · 10.054 doğrulama · 3.800 test-v4"],
+            ["Eğitim", "18.930 adım (2,5 epoch); Colab Pro L4’te 162,7 dk"],
+            ["Çalıştırma", "Python + koru() filtresi · llama.cpp GGUF (F16 / Q8_0 / Q4_K_M)"],
+            ["Lisans", "Kod MIT · v4.0 ağırlık/GGUF/veri CC BY-NC-SA 4.0"],
           ]}
         />
 
         <div className="callout">
-          <h4 className="callout__title">Veri nasıl kuruldu?</h4>
+          <h4 className="callout__title">Dürüst notlar</h4>
           <ul className="callout__list">
             <li>
-              Satırların çoğu sentetik ve ters yönde üretildi: önce doğru cümle yazıldı, sonra sözlü
-              biçime çevrildi.
+              v3.0’daki bilinen hataların çoğu (<code>dört dörtlük</code>, <code>elmayı yedi</code>,{" "}
+              <code>bir kilo</code>, <code>bir buçuk ay</code>, <code>Kahvaltıyı altıyı</code>,{" "}
+              <code>saat sekiz saat sekiz buçukta</code>) düzeldi.
             </li>
             <li>
-              Satırların yaklaşık <strong>%38’i</strong> hiç değişmemesi gereken cümlelerden oluşur.
+              Emir <code>bin</code> hemen ardından sıra sayısı geldiğinde birleşebiliyor (
+              <code>asansöre bin dördüncü kata</code> → <code>1.004. kata</code>).
             </li>
             <li>
-              Koruma filtresi, sayı dışında bir sözcüğün değiştiği bölgeleri geri alır.
+              Eğitimde hiç geçmeyen birkaç atasözü/halk takvimi sözü ve 3+ kez ardışık tekrarlanan
+              uzun kodlar hâlâ hata üretebiliyor (koruma filtresi bozuk kodu girdiye döndürür).
             </li>
           </ul>
+          <p className="callout__note">
+            Eski sürümler: <code>revision="v3.0"</code> … <code>"v1.0"</code>
+          </p>
         </div>
       </div>
     </article>
