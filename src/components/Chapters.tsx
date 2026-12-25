@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FAMILY, type FamilyMember } from "@/data/family";
 import { ArrowUpRightIcon } from "./Icons";
 
-const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, SVG] = FAMILY;
+const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, SVG] = FAMILY;
 
 function DossierHeader({
   member,
@@ -15,7 +15,9 @@ function DossierHeader({
     <header className="dossier__head">
       <div className="dossier__title-group">
         <div className="dossier__title-row">
-          <span className="dossier__no">{member.no} / 07</span>
+          <span className="dossier__no">
+            {member.no} / {String(FAMILY.length).padStart(2, "0")}
+          </span>
           <h3 id={`${member.id}-baslik`} className="dossier__title">
             {member.displayName}
           </h3>
@@ -923,7 +925,214 @@ function ModelPi() {
 }
 
 /* ==================================================================
-   07 · Megazeka-SVG
+   07 · Megazeka-Decision Flash
+================================================================== */
+
+function ModelDecision() {
+  const m = DECISION;
+  const decisionExamples: { kind: string; prompt: string; result: string; detail: string }[] = [
+    {
+      kind: "choice",
+      prompt: "849201 numaralı siparişimde kredi kartımdan 1.490 TL iki defa çekilmiş, fazla çekimin iadesini rica ediyorum.",
+      result: "odeme_fatura (%96,3)",
+      detail: "kargo %0,9 · ürün %1,3 · teknik %1,5",
+    },
+    {
+      kind: "noul",
+      prompt: "Müşteri mevcut siparişini tamamen iptal etmek istiyor mu?",
+      result: "hayır (%95,6)",
+      detail: "evet %4,4 — yalnızca fazla çekimin iadesi",
+    },
+    {
+      kind: "choice",
+      prompt: "Uygulamaya parmak iziyle girerken ekran beyaz kalıyor ve 3 sn sonra kapanıyor (iOS 19.2).",
+      result: "mobil_teknik (%92,9)",
+      detail: "güvenlik %4,1 · satış %1,7 · abonelik %1,4",
+    },
+    {
+      kind: "choice · şivesiz",
+      prompt: "ya kardesim 5 gundur subede bekliyo kargo bi turlu dagitima cikmadi",
+      result: "teslimat (%89,9)",
+      detail: "hasarlı %3,5 · hesap %4,7 · ödeme %2,0",
+    },
+  ];
+
+  const eceRows = [
+    { label: "Taban (test_in)", value: 0.1475, shown: "0,1475" },
+    { label: "Flash v1 (test_in)", value: 0.031, shown: "0,0310" },
+    { label: "Flash v1 (kor_test)", value: 0.0483, shown: "0,0483" },
+    { label: "GGUF F16 (kor_test)", value: 0.0508, shown: "0,0508" },
+  ];
+
+  return (
+    <article id={m.id} className="dossier" aria-labelledby={`${m.id}-baslik`}>
+      <DossierHeader
+        member={m}
+        tagline="Metin üretmez; tek geçişte kalibre olasılık döndürür."
+      />
+
+      <div className="dossier__prose">
+        <p>
+          Megazeka-Decision Flash, sohbet veya uzun metin üretmek yerine tek bir ileri geçişte (
+          <em>single forward pass</em>) verilen bir bağlam (<code>state</code>) üzerinden{" "}
+          <code>choice</code> (çoktan seçmeli), <code>noul</code> (evet/hayır) ve{" "}
+          <code>score</code> (sıralı puanlama) soruları için kalibre edilmiş olasılık dağılımı
+          üretir.
+        </p>
+        <p>
+          Yalnızca İngilizce eğitilmiş <code>Mapika/decider-2b</code> (
+          <code>Qwen/Qwen3.5-2B-Base</code>, 1,88B, Apache 2.0) tabanı üzerinde, CC BY-SA 4.0’dan
+          tamamen arındırılmış <strong>14.422</strong> Türkçe ağırlıklı yumuşak-etiketli (soft-label)
+          örnekle eğitildi. Her epoch’ta taze şık permütasyonu uygulanarak konum yanlılığı azaltıldı;
+          yerel kullanım için <code>F16</code>, <code>Q8_0</code> ve <code>Q4_K_M</code> GGUF
+          paketleri çıkarıldı.
+        </p>
+      </div>
+
+      <div className="dossier__grid">
+        <div className="docs-panel">
+          <div className="panel-label">
+            <span>Karar provası (canlı Q8_0 GGUF)</span>
+            <span className="panel-label__aside">tek geçiş → olasılık dağılımı</span>
+          </div>
+          <ol className="io-list">
+            {decisionExamples.map((row, idx) => (
+              <li className="io-row io-row--stacked" key={idx}>
+                <div className="io-in">
+                  <span className="io-tag">{row.kind}</span>
+                  {row.prompt}
+                </div>
+                <div className="io-out">
+                  <span className="io-tag" style={{ color: "var(--accent-strong)" }}>
+                    flash-v1 →
+                  </span>
+                  <strong>{row.result}</strong>{" "}
+                  <span style={{ color: "var(--ink-secondary)", fontSize: "12px" }}>
+                    ({row.detail})
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="docs-panel docs-panel--white">
+          <div className="panel-label">
+            <span>Kalibrasyon hatası (ECE ↓)</span>
+            <span className="panel-label__aside">düşük olan iyi · 4,8× iyileşme</span>
+          </div>
+          <p className="metric-stat">
+            0,031 <span>test_in ECE</span>
+          </p>
+          <ul className="wer-list">
+            {eceRows.map((row) => (
+              <li className="wer-row" key={row.label}>
+                <span className="wer-row__label">{row.label}</span>
+                <span className="wer-row__bar" aria-hidden="true">
+                  <span
+                    className="wer-row__fill"
+                    style={{ width: `${Math.min(100, (row.value / 0.16) * 100)}%` }}
+                  />
+                </span>
+                <span className="wer-row__val">{row.shown}</span>
+              </li>
+            ))}
+          </ul>
+          <div
+            role="img"
+            aria-label="Eğitilen parametre oranı: 24.182.784 / 1.906.007.872, yaklaşık yüzde 1,27."
+            style={{ marginTop: 14 }}
+          >
+            <div className="meter-meta">
+              <span>Eğitilen parametre (LoRA r=32)</span>
+              <span>24.182.784 / 1.906.007.872 (≈ %1,27)</span>
+            </div>
+            <div className="meter-track" aria-hidden="true">
+              <div className="meter-fill" style={{ width: "2%" }} />
+            </div>
+          </div>
+          <p className="callout__note">
+            RTX 4060 CUDA’da 136 kör+simetri sorusu: <code>Q4_K_M</code> <strong>11,63 sn</strong>,{" "}
+            <code>Q8_0</code> <strong>13,20 sn</strong>, <code>F16</code> <strong>16,28 sn</strong>.
+          </p>
+        </div>
+      </div>
+
+      <DocsTable
+        caption="Megazeka-Decision Flash v1 sonuçları: taban Mapika/decider-2b, Flash v1 ham (T=1,0) ve kalibreli (by_type) karşılaştırması."
+        head={["Küme / Metrik", "Taban decider-2b", "Flash v1 (Ham T=1,0)", "Flash v1 (Kalibreli)"]}
+        highlightCol={2}
+        rows={[
+          ["test_in doğruluk (1.349)", "%73,91", "%82,88 (+8,97)", "%82,88"],
+          ["test_in Soft NLL / Brier ↓", "1,3588 / 0,2992", "0,7023 / 0,1474", "0,6886 / 0,1432"],
+          ["test_in ECE (10-bin) ↓", "0,1475", "0,0310 (4,8×)", "0,0691"],
+          ["val doğruluk / ECE (1.371)", "%76,37 / 0,1234", "%84,25 / 0,0330", "%84,25 / 0,0743"],
+          ["kor_test — 100 sıfır-sızıntı özgün TR", "%82,00 (Brier 0,235)", "%86,00 (Brier 0,146)", "%86,00 (Brier 0,147)"],
+          ["simetri_test — 36 ters şık", "%88,89 (tutar %94,4)", "%91,67 (tutar %97,2)", "%91,67 (max L1 0,204)"],
+          [
+            "Canlı GGUF (RTX 4060, kor / simetri)",
+            "—",
+            "F16 & Q8_0: %87,0 / %91,7",
+            "Q4_K_M: %85,0 / %91,7",
+          ],
+        ]}
+      />
+
+      <div className="dossier__meta-grid">
+        <FactGrid
+          items={[
+            ["Görev", "Tek geçişte kalibre Türkçe karar (choice, noul, score)"],
+            [
+              "Taban model",
+              <>
+                <code>Mapika/decider-2b</code> (<code>Qwen3.5-2B-Base</code>) + LoRA (r=32) · GGUF
+              </>,
+            ],
+            ["Sürüm", "flash-v1"],
+            [
+              "Eğitim",
+              "14.422 temiz satır (0 CC BY-SA, %8,8 EN replay); Colab Pro L4 (fla-core Triton), 2 sa 46 dk",
+            ],
+            ["Çalıştırma", "Python / PEFT (karar.py) · llama.cpp GGUF (F16 3,78 / Q8_0 2,01 / Q4_K_M 1,29 GB)"],
+            ["Lisans", "Kod MIT · ağırlık/GGUF/özgün veri CC BY-NC-SA 4.0 · taban Apache-2.0"],
+          ]}
+        />
+
+        <div className="callout">
+          <h4 className="callout__title">Dürüst notlar</h4>
+          <ul className="callout__list">
+            <li>
+              <strong>Sıcaklık seçimi:</strong> Soft CE + Brier eğitimi ham modeli (<code>T=1,0</code>)
+              zaten keskin kalibre ettiği için (<code>test_in ECE 0,0310</code>,{" "}
+              <code>kor_test ECE 0,0483</code>) keskin karar eşiklerinde <code>T=1,0</code>,
+              yumuşak öğretmen dağılımına yakınsamada <code>temperature_by_type</code> (
+              <code>choice=1,26</code>, <code>noul=1,14</code>, <code>score=1,09</code>) daha iyidir.
+            </li>
+            <li>
+              <strong>Kalan zayıf alanlar (sonraki Megazeka-Decision Pro hedefi):</strong> kör testte{" "}
+              <code>factuality_score</code> (<code>0/2</code>), <code>risk_score</code> (
+              <code>1/3</code>) ve <code>security</code> (<code>2/4</code>). Buna karşılık{" "}
+              <code>grammar</code> <code>0/4 → 3/4</code>, <code>noul</code>{" "}
+              <code>%83,7 → %93,0</code> sıçradı.
+            </li>
+            <li>
+              Üretici sohbet modeli değildir; hukuk, finans, sağlık veya güvenlik gibi kritik
+              kararlarda insan onayı olmadan tek başına kullanılmamalıdır.
+            </li>
+          </ul>
+          <p className="callout__note">
+            Lisans temizliği: <code>ForumSohbetleri</code> (1.864 CC BY-SA satırı) çıkarıldı;{" "}
+            <code>FineWeb</code> (ODC-By 1.0) yalnız eğitimde atıfla kullanıldı, HF veri paketinde
+            yeniden dağıtılmaz.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ==================================================================
+   08 · Megazeka-SVG
 ================================================================== */
 
 const STAR_TARGET =
@@ -1084,7 +1293,7 @@ export function Chapters() {
     <section id="uzmanlar" className="docs-section" aria-labelledby="uzmanlar-baslik">
       <header className="docs-section__header">
         <h2 id="uzmanlar-baslik" className="docs-section__title">
-          Yedi dosya. Yedi dürüst ölçüm.
+          Sekiz dosya. Sekiz dürüst ölçüm.
         </h2>
         <p className="docs-section__lead">
           Her uzman için önce görev ve gerçek örnekler, sonra ölçüm tablosu, en sonda da sınırlar
@@ -1099,6 +1308,7 @@ export function Chapters() {
       <ModelKesir />
       <ModelDikte />
       <ModelPi />
+      <ModelDecision />
       <ModelSvg />
     </section>
   );

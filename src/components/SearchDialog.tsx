@@ -56,7 +56,7 @@ export function SearchDialog({
             ref={inputRef}
             type="search"
             className="search-dialog__input"
-            placeholder="Model, görev veya metrik ara (ör. kesir, dikte, WER, IoU)..."
+            placeholder="Model, görev veya metrik ara (ör. karar, kesir, dikte, ECE, WER)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Arama terimi"

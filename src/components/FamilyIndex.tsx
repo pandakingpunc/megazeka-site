@@ -15,7 +15,7 @@ export function FamilyIndex() {
       <div className="docs-table-wrap">
         <table className="docs-table">
           <caption className="sr-only">
-            Mega Zeka yedi küçük uzman modelin taban mimarisi, ölçülmüş skoru ve yayın durumu.
+            Mega Zeka sekiz küçük uzman modelin taban mimarisi, ölçülmüş skoru ve yayın durumu.
           </caption>
           <thead>
             <tr>
