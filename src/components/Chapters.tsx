@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FAMILY, type FamilyMember } from "@/data/family";
 import { ArrowUpRightIcon } from "./Icons";
 
-const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, SVG] = FAMILY;
+const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, SVG] = FAMILY;
 
 function DossierHeader({
   member,
@@ -1109,7 +1109,7 @@ function ModelDecision() {
               <code>choice=1,26</code>, <code>noul=1,14</code>, <code>score=1,09</code>) daha iyidir.
             </li>
             <li>
-              <strong>Kalan zayıf alanlar (sonraki Megazeka-Decision Pro hedefi):</strong> kör testte{" "}
+              <strong>Kalan zayıf alanlar (<a href="#decision-pro" className="inline-action">Megazeka-Decision Pro</a>’da çözüldü):</strong> kör testte{" "}
               <code>factuality_score</code> (<code>0/2</code>), <code>risk_score</code> (
               <code>1/3</code>) ve <code>security</code> (<code>2/4</code>). Buna karşılık{" "}
               <code>grammar</code> <code>0/4 → 3/4</code>, <code>noul</code>{" "}
@@ -1132,7 +1132,229 @@ function ModelDecision() {
 }
 
 /* ==================================================================
-   08 · Megazeka-SVG
+   08 · Megazeka-Decision Pro
+================================================================== */
+
+function ModelDecisionPro() {
+  const m = DECISION_PRO;
+  const proExamples: { kind: string; prompt: string; result: string; detail: string }[] = [
+    {
+      kind: "choice · /v1/systemone",
+      prompt: "849201 numaralı siparişimde kredi kartımdan 1.490 TL iki defa çekilmiş, fazla çekimin iadesini rica ediyorum.",
+      result: "odeme_fatura (%94,4)",
+      detail: "kargo %1,4 · ürün %1,3 · teknik %2,9",
+    },
+    {
+      kind: "noul · /v1/systemone",
+      prompt: "Müşteri mevcut siparişini tamamen iptal etmek istiyor mu?",
+      result: "hayır (%96,2)",
+      detail: "evet %3,8 — yalnızca fazla çekimin iadesi",
+    },
+    {
+      kind: "choice · şivesiz",
+      prompt: "ya kardesim 5 gundur subede bekliyo kargo bi turlu dagitima cikmadi",
+      result: "teslimat (%94,1)",
+      detail: "hasarlı %2,8 · hesap %1,8 · ödeme %1,4",
+    },
+    {
+      kind: "choice · teknik",
+      prompt: "Uygulamaya parmak iziyle girerken ekran beyaz kalıyor ve 3 sn sonra kapanıyor (iOS 19.2).",
+      result: "mobil_teknik (%93,9)",
+      detail: "güvenlik %2,9 · satış %1,5 · abonelik %1,7",
+    },
+  ];
+
+  const brierRows = [
+    { label: "Flash v1 (kor_test)", value: 0.1464, shown: "0,1464" },
+    { label: "Taban T-Decision-4B", value: 0.0354, shown: "0,0354" },
+    { label: "Pro v1 bf16 (kor_test)", value: 0.0098, shown: "0,0098" },
+    { label: "Pro Q8_0 /v1/systemone", value: 0.0095, shown: "0,0095" },
+  ];
+
+  return (
+    <article id={m.id} className="dossier" aria-labelledby={`${m.id}-baslik`}>
+      <DossierHeader
+        member={m}
+        tagline="Çift yönlü tam dikkat, tek geçişte %98–%99 kör doğruluk ve yerel /v1/systemone."
+      />
+
+      <div className="dossier__prose">
+        <p>
+          Megazeka-Decision Pro, <code>t-tech/T-Decision-1-4B</code> (
+          <code>Qwen3.5-4B</code> tabanlı 5,17B toplam = 4,84B bağsız <code>lm_head</code> dil
+          modeli + 0,33B dondurulmuş görüntü kodlayıcı, <code>is_causal=False</code> çift yönlü
+          dikkat, Apache 2.0) üzerine kurulmuş büyük kardeş karar modelidir. Flash v1’den farklı
+          olarak sıralı <code>score</code> sorularını da tek ileri geçişte puanlar ve görüntü
+          kulesini dondurulmuş hâlde (<code>mmproj-BF16</code>) korur.
+        </p>
+        <p>
+          Flash v1’in zayıf kaldığı Türkçe beceriler (<code>factuality_score</code>,{" "}
+          <code>risk_score</code>, <code>security</code>, <code>routing_score</code>,{" "}
+          <code>nli</code>, <code>pragmatics</code>) için <strong>+240 özgün Türkçe satır</strong>{" "}
+          eklenerek <strong>14.662</strong> temiz satırla (0 CC BY-SA, 0 sızıntı) eğitildi. Taban
+          modelde Türkçe sorularda yalnızca <strong>%1,75</strong> olan geçerli şık olasılık
+          kütlesi (<code>mean_label_mass</code>) tam-sözlük Soft CE + <code>0,5 × Brier</code>{" "}
+          kaybıyla <strong>%99,98</strong>’e kilitlendi. GGUF dosyalarına{" "}
+          <code>qwen35.decision.type = "pplx-decider"</code>,{" "}
+          <code>qwen35.attention.causal = false</code> ve <code>systemone.jinja</code> gömülerek{" "}
+          <code>llama-server</code> üzerinde sıfır ek kodla yerel{" "}
+          <code>POST /v1/systemone</code> hazır hâle getirildi.
+        </p>
+      </div>
+
+      <div className="dossier__grid">
+        <div className="docs-panel">
+          <div className="panel-label">
+            <span>Canlı /v1/systemone provası (Q8_0)</span>
+            <span className="panel-label__aside">RTX 4060 · 55,4 ms/soru</span>
+          </div>
+          <ol className="io-list">
+            {proExamples.map((row, idx) => (
+              <li className="io-row io-row--stacked" key={idx}>
+                <div className="io-in">
+                  <span className="io-tag">{row.kind}</span>
+                  {row.prompt}
+                </div>
+                <div className="io-out">
+                  <span className="io-tag" style={{ color: "var(--accent-strong)" }}>
+                    pro-v1 →
+                  </span>
+                  <strong>{row.result}</strong>{" "}
+                  <span style={{ color: "var(--ink-secondary)", fontSize: "12px" }}>
+                    ({row.detail})
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="docs-panel docs-panel--white">
+          <div className="panel-label">
+            <span>Kör test Brier skoru (↓)</span>
+            <span className="panel-label__aside">düşük olan iyi · Flash’tan 15× düşük</span>
+          </div>
+          <p className="metric-stat">
+            0,0095 <span>Q8_0 kor_test Brier</span>
+          </p>
+          <ul className="wer-list">
+            {brierRows.map((row) => (
+              <li className="wer-row" key={row.label}>
+                <span className="wer-row__label">{row.label}</span>
+                <span className="wer-row__bar" aria-hidden="true">
+                  <span
+                    className="wer-row__fill"
+                    style={{ width: `${Math.min(100, (row.value / 0.16) * 100)}%` }}
+                  />
+                </span>
+                <span className="wer-row__val">{row.shown}</span>
+              </li>
+            ))}
+          </ul>
+          <div
+            role="img"
+            aria-label="Eğitilen parametre oranı: 47.579.136 / 5.222.543.872, yaklaşık yüzde 0,91."
+            style={{ marginTop: 14 }}
+          >
+            <div className="meter-meta">
+              <span>Eğitilen parametre (LoRA r=32, 152 LM katmanı)</span>
+              <span>47.579.136 / 5.222.543.872 (≈ %0,91)</span>
+            </div>
+            <div className="meter-track" aria-hidden="true">
+              <div className="meter-fill" style={{ width: "1.5%" }} />
+            </div>
+          </div>
+          <p className="callout__note">
+            RTX 4060 8 GB’ta 136 kör+simetri sorusu (<code>/v1/systemone</code>):{" "}
+            <code>Q4_K_M + mmproj</code> <strong>7,42 sn</strong> (5.455 MiB toplam VRAM,{" "}
+            <code>text/image/video → decisions</code>), <code>Q8_0</code>{" "}
+            <strong>7,54 sn</strong> (6.488 MiB) — tek geçişli <code>score</code> sayesinde Flash
+            v1’den (~11,6 sn) bile hızlı.
+          </p>
+        </div>
+      </div>
+
+      <DocsTable
+        caption="Megazeka-Decision Pro v1 sonuçları: Flash v1, taban T-Decision-1-4B, Pro v1 PyTorch bf16 ve canlı RTX 4060 /v1/systemone GGUF karşılaştırması."
+        head={["Küme / Metrik", "Flash v1 (1,88B)", "Taban T-Dec-4B", "Pro v1 (bf16 / GGUF)"]}
+        highlightCol={3}
+        rows={[
+          ["test_in doğruluk (1.349)", "%82,88", "%85,99", "%89,62 (+3,63 / +6,74)"],
+          ["test_in Soft NLL / Brier ↓", "0,7023 / 0,1474", "0,7063 / 0,1094", "0,5467 / 0,0694"],
+          ["val doğruluk / label mass", "%84,25 / —", "%84,76 / %1,75", "%90,23 / %99,98"],
+          ["kor_test — 100 sıfır-sızıntı TR", "%86,00 (Brier 0,146)", "%95,00 (Brier 0,035)", "%98,00 (Brier 0,0098)"],
+          ["kor_test kırılımı (choice / noul / score)", "%88,9 / %93,0 / %66,7", "%94,4 / %100 / %85,7", "%100 / %100 / %90,5"],
+          ["simetri_test — 36 ters şık", "%91,67 (tutar %97,2)", "%94,44 (tutar %100)", "%100 (36/36 · tutar %100)"],
+          [
+            "Canlı RTX 4060 /v1/systemone (136 soru)",
+            "11,6–16,3 sn",
+            "—",
+            "Q8_0 %98,0 (7,54 sn) · Q4+mm %99,0 (7,42 sn)",
+          ],
+        ]}
+      />
+
+      <div className="dossier__meta-grid">
+        <FactGrid
+          items={[
+            ["Görev", "Çift yönlü tek geçişte kalibre Türkçe karar + çok-kipli /v1/systemone"],
+            [
+              "Taban model",
+              <>
+                <code>t-tech/T-Decision-1-4B</code> (<code>Qwen3.5-4B</code>,{" "}
+                <code>is_causal=False</code>) + LoRA (r=32) · GGUF + <code>mmproj</code>
+              </>,
+            ],
+            ["Sürüm", "pro-v1"],
+            [
+              "Eğitim",
+              "14.662 temiz satır (+240 özgün zayıf-alan eki, 0 CC BY-SA); Colab Pro L4 bf16, 2 epoch (2.156 adım)",
+            ],
+            [
+              "Çalıştırma",
+              "llama-server native POST /v1/systemone (Q8_0 5,16 / Q4_K_M 3,10 / mmproj 0,68 GB) · PyTorch (karar_pro.py)",
+            ],
+            ["Lisans", "Kod MIT · ağırlık/GGUF/özgün veri CC BY-NC-SA 4.0 · taban Apache-2.0"],
+          ]}
+        />
+
+        <div className="callout">
+          <h4 className="callout__title">Dürüst notlar</h4>
+          <ul className="callout__list">
+            <li>
+              <strong>22 becerinin 20’sinde %100:</strong> Flash v1’in tüm zayıf noktaları (
+              <code>factuality_score</code> 2/2, <code>risk_score</code> 3/3,{" "}
+              <code>security</code> 4/4, <code>nli</code> 9/9, <code>pragmatics</code> 8/8,{" "}
+              <code>sentiment_score</code> 5/5) tam skor aldı.
+            </li>
+            <li>
+              <strong>Kalan 2 kör hata (bf16 &amp; Q8_0):</strong> İkisi de komşu <code>score</code>{" "}
+              kademeleri arasındaki yumuşak sınırda (<code>kor_score_01</code> hedef{" "}
+              <code>55/40</code> ve <code>kor_kalite_02</code> seviye 2/3); <code>Q4_K_M</code> ise
+              100 soruda <strong>99/100</strong> yaptı (tek hata <code>kor_destek_04</code> seviye
+              2/3).
+            </li>
+            <li>
+              <strong>Kalibrasyon:</strong> <code>val</code> üzerinde fitted sıcaklık zaten 1’e çok
+              yakın (<code>T=1,0555</code>); keskin karar eşikleri için ham (<code>T=1,0</code>)
+              önerilir. Çok-kipli <code>mmproj-BF16</code> dondurulmuş olarak taşınır ve{" "}
+              <code>llama-server</code>’da yükleme/modalite testi geçmiştir; Türkçe görsel karar
+              kümesi ayrıca ölçülmemiştir.
+            </li>
+          </ul>
+          <p className="callout__note">
+            <code>llama-server</code> çalıştırırken çift yönlü dikkat için{" "}
+            <code>-b 4096 -ub 4096</code> önerilir; 24/32 katman GatedDeltaNet olduğundan 4K
+            bağlamda KV önbelleği çok küçüktür.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ==================================================================
+   09 · Megazeka-SVG
 ================================================================== */
 
 const STAR_TARGET =
@@ -1293,7 +1515,7 @@ export function Chapters() {
     <section id="uzmanlar" className="docs-section" aria-labelledby="uzmanlar-baslik">
       <header className="docs-section__header">
         <h2 id="uzmanlar-baslik" className="docs-section__title">
-          Sekiz dosya. Sekiz dürüst ölçüm.
+          Dokuz dosya. Dokuz dürüst ölçüm.
         </h2>
         <p className="docs-section__lead">
           Her uzman için önce görev ve gerçek örnekler, sonra ölçüm tablosu, en sonda da sınırlar
@@ -1309,6 +1531,7 @@ export function Chapters() {
       <ModelDikte />
       <ModelPi />
       <ModelDecision />
+      <ModelDecisionPro />
       <ModelSvg />
     </section>
   );
