@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FAMILY, type FamilyMember } from "@/data/family";
 import { ArrowUpRightIcon } from "./Icons";
 
-const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, SVG] = FAMILY;
+const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, BASE_TERS, SVG] = FAMILY;
 
 function DossierHeader({
   member,
@@ -1354,7 +1354,220 @@ function ModelDecisionPro() {
 }
 
 /* ==================================================================
-   09 · Megazeka-SVG
+   09 · Megazeka-Base-Ters
+================================================================== */
+
+function ModelBaseTers() {
+  const m = BASE_TERS;
+  const reverseExamples: { ending: string; generated: string; note: string }[] = [
+    {
+      ending: "dedi ve kapıyı çarpıp çıktı.",
+      generated:
+        "Sabah saatlerinde İstanbul’dan İstanbul Havalimanı’na gitmek için yola çıkan yolculardan biri, önünde diz çökerek, \"Böyle bir şey yok, böyle bir şey yok\"",
+      note: "adım 4.500 · 117,2M R2L",
+    },
+    {
+      ending: "şeklinde açıklamalarda bulundu.",
+      generated:
+        "Süper Lig’de umutları ve hedefleri için çalışmaya devam edeceklerini belirten Yıldırım, “Hep birlikte lige en iyi şekilde hazırlanıp, iki takım da şampiyon olmak üzere yola çıkacağız. İnanıyorum ki mutlak 3 puanı alıp, süper lige çıkmak üzere yola çıkacağız”",
+      note: "adım 4.500 · 117,2M R2L",
+    },
+    {
+      ending: "diyerek sözlerini tamamladı.",
+      generated:
+        "Bakan Selçuk, yerli ve yabancı turistlere hizmet etmek için büyük bir özveri ve özveriyle çalıştıklarını anlattı. Sizlerin gayretlerinin kendileri için çok değerli olduğunu ifade eden Selçuk, “Türkiye’nin kalkınması ve gelişmesi için tüm imkanlarımızı seferber etmeye devam ediyoruz”",
+      note: "adım 4.500 · 117,2M R2L",
+    },
+  ];
+
+  const morphRows = [
+    { label: "Kök (İleri L2R)", value: 5.1175, shown: "5,12 nats" },
+    { label: "Kök (Geri R2L)", value: 1.8743, shown: "1,87 nats" },
+    { label: "Ek (İleri L2R)", value: 1.7719, shown: "1,77 nats" },
+    { label: "Ek (Geri R2L)", value: 4.4701, shown: "4,47 nats" },
+  ];
+
+  return (
+    <article id={m.id} className="dossier" aria-labelledby={`${m.id}-baslik`}>
+      <DossierHeader
+        member={m}
+        tagline="Sonraki kelimeyi değil, bir önceki kelimeyi tahmin eden sıfırdan 117,2M Türkçe base model."
+      />
+
+      <div className="dossier__prose">
+        <p>
+          Megazeka-Base-Ters, bir sohbet ya da görev aracı değil; sondan eklemeli ve yüklemi sonda
+          (SOV) olan Türkçede <em>“Dilin Zaman Oku” (Arrow of Time)</em> hipotezini sınamak için
+          sıfırdan eğitilmiş kontrollü bir bilimsel base model deneyidir. Orijinal GPT-1 ölçeğinde (
+          <strong>117,2M parametre</strong>, 13 katman, RoPE, RMSNorm, SwiGLU, FlashAttention,
+          1024 bağlam) birebir aynı veri, aynı paylaşımlı 32K Türkçe BPE tokenizer (
+          <code>6,21</code> karakter/token), aynı tohum (<code>seed=42</code>) ve aynı
+          hiperparametrelerle <strong>Geri (R2L)</strong> ve <strong>İleri (L2R)</strong> ikiz
+          modeller <strong>2,36 milyar</strong> FineWeb-2 Türkçe token üzerinde eğitildi.
+        </p>
+        <p>
+          2.567 kesilmemiş resmi FineWeb-2 test belgesinde (5,01M bayt) makro düzeyde iki yön
+          istatistiksel olarak eşitlenirken (<code>BPB 0,90275 vs 0,90277</code>,{" "}
+          <code>p=0,199</code>), aynı 951.769 içerik tokenında hizalı bakıldığında dev bir{" "}
+          <strong>Türkçe morfoloji çaprazlaması</strong> ortaya çıktı: geri model ek ve yüklemden
+          kök tahmininde <strong>25,6×</strong>, ileri model kökten ek tahmininde{" "}
+          <strong>14,9×</strong> daha düşük şaşkınlığa ulaştı. Sonuçlar{" "}
+          <a
+            href="https://zenodo.org/records/25693981"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-action"
+          >
+            Zenodo Preprint (DOI 10.5281/zenodo.25693980)
+          </a>{" "}
+          olarak yayımlandı.
+        </p>
+      </div>
+
+      <div className="dossier__grid">
+        <div className="docs-panel">
+          <div className="panel-label">
+            <span>Sağdan sola üretim provası (117,2M R2L)</span>
+            <span className="panel-label__aside">son cümle → geçmiş bağlam</span>
+          </div>
+          <ol className="io-list">
+            {reverseExamples.map((row, idx) => (
+              <li className="io-row io-row--stacked" key={idx}>
+                <div className="io-in">
+                  <span className="io-tag">son parça</span>
+                  …{row.ending}
+                </div>
+                <div className="io-out">
+                  <span className="io-tag" style={{ color: "var(--accent-strong)" }}>
+                    ← geri üretim
+                  </span>
+                  {row.generated} <strong>{row.ending}</strong>{" "}
+                  <span style={{ color: "var(--ink-secondary)", fontSize: "12px" }}>
+                    ({row.note})
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="docs-panel docs-panel--white">
+          <div className="panel-label">
+            <span>Türkçe morfoloji çaprazlaması (NLL ↓)</span>
+            <span className="panel-label__aside">951.769 hizalı içerik tokenı</span>
+          </div>
+          <p className="metric-stat">
+            0,9028 <span>R2L BPB (Δ +0,00002 · p=0,199)</span>
+          </p>
+          <ul className="wer-list">
+            {morphRows.map((row) => (
+              <li className="wer-row" key={row.label}>
+                <span className="wer-row__label">{row.label}</span>
+                <span className="wer-row__bar" aria-hidden="true">
+                  <span
+                    className="wer-row__fill"
+                    style={{ width: `${Math.min(100, (row.value / 5.5) * 100)}%` }}
+                  />
+                </span>
+                <span className="wer-row__val">{row.shown}</span>
+              </li>
+            ))}
+          </ul>
+          <div
+            role="img"
+            aria-label="Sıfırdan eğitilen parametre: 117.199.104, yüzde 100."
+            style={{ marginTop: 14 }}
+          >
+            <div className="meter-meta">
+              <span>Sıfırdan eğitilen parametre (Modern GPT-1)</span>
+              <span>117.199.104 / 117.199.104 (%100)</span>
+            </div>
+            <div className="meter-track" aria-hidden="true">
+              <div className="meter-fill" style={{ width: "100%" }} />
+            </div>
+          </div>
+          <p className="callout__note">
+            Colab Pro <code>A100-SXM4-40GB</code> (BF16 + <code>torch.compile</code>):{" "}
+            <strong>~192.200 token/sn</strong>, tek epoch 4.500 adım (2,36B token) ≈{" "}
+            <strong>3,5 saat/ikiz</strong>. Yerel 23,2M duman ikizi RTX 4060’ta 6,6 dk/ikiz.
+          </p>
+        </div>
+      </div>
+
+      <DocsTable
+        caption="Megazeka-Base-Ters v1.0 sonuçları: 2.567 kesilmemiş resmi FineWeb-2 Türkçe test belgesi (5,01M bayt) ve Türkçe tanı setleri."
+        head={["Küme / Metrik", "İleri (L2R · 117,2M)", "Geri (R2L · 117,2M)", "Fark / Not"]}
+        highlightCol={2}
+        rows={[
+          ["Tam belge BPB ↓ (2.567 belge)", "0,90275", "0,90277", "Δ +0,00002 (p = 0,199 · GA [-0,0008, +0,0008])"],
+          ["Tam belge PPL / Belge galibiyeti", "26,772 (%48,8)", "26,774 (%51,2)", "R2L 1.315/2.567 belgede önde (r = 0,9946)"],
+          ["Kök / Kelime başı (158.306 tok)", "5,1175 (PPL 166,9)", "1,8743 (PPL 6,52)", "Δ -3,2432 nats (R2L 25,6× düşük PPL)"],
+          ["Ek / Kelime içi (205.151 tok)", "1,7719 (PPL 5,88)", "4,4701 (PPL 87,4)", "Δ +2,6981 nats (L2R 14,9× düşük PPL)"],
+          ["Alan: Haber (515) / Ansiklopedi (55)", "0,8331 / 0,8772 BPB", "0,8309 / 0,8756 BPB", "Her iki yapısal alanda da R2L önde"],
+          ["42 Türkçe minimal çift (4 kategori)", "%100,0 (42/42)", "%95,2 (40/42)", "Ünlü uyumu & SOV %100 · Çift yönlü %97,6"],
+          ["12 Türkçe olgusal sıralama çifti", "1,177 BPB", "1,069 BPB", "R2L 9/12 kazandı (Wilcoxon p = 0,042)"],
+        ]}
+      />
+
+      <div className="dossier__meta-grid">
+        <FactGrid
+          items={[
+            ["Görev", "Önceki kelimeyi (R2L) tahmin eden sıfırdan Türkçe base model deneyi"],
+            [
+              "Mimari",
+              <>
+                Sıfırdan <code>MegazekaBaseLM</code> (117,2M, 13 katman, RoPE, RMSNorm, SwiGLU,
+                bağlı embedding, 32K TR BPE)
+              </>,
+            ],
+            ["Sürüm", "v1.0 (ikiz: backward + forward BF16 safetensors, 223,55 MB/model)"],
+            [
+              "Veri & Eğitim",
+              "FineWeb-2 tur_Latn (3,88M belge, 2,36B token, 4.500 adım, 0 sızıntı BLAKE2b dışlama); A100-40GB",
+            ],
+            [
+              "Yayın & DOI",
+              <>
+                Zenodo Concept DOI <code>10.5281/zenodo.25693980</code> · v1.0{" "}
+                <code>10.5281/zenodo.25693981</code>
+              </>,
+            ],
+            ["Lisans", "Kod MIT · ağırlık/değerlendirme CC BY-NC-SA 4.0 · makale CC BY 4.0 · FineWeb-2 ODC-BY 1.0"],
+          ]}
+        />
+
+        <div className="callout">
+          <h4 className="callout__title">Dürüst notlar ve sınırlar</h4>
+          <ul className="callout__list">
+            <li>
+              <strong>Araştırma deneyi, sohbet asistanı değil:</strong> Talimat ince ayarı (SFT)
+              yapılmamış saf taban (base) modeldir; bir son cümleden geriye doğru metin üretir veya
+              olasılık puanlar.
+            </li>
+            <li>
+              <strong>Duman testinde yakalanan kesim tuzağı:</strong> 510 tokendan sağdan kesilen
+              belgelerde yapay sınır farkı (<code>5,96 vs 2,97 nats</code>) görüldüğü için ana
+              ölçüm yalnızca kesilmemiş <code>len ≤ 1.022</code> tam belgelerde (<code>2.567/3.000</code>)
+              yapıldı; sınır tokenı çıkarıldığında içerik farkı <code>+0,00195 nats/tok</code> (%0,06).
+            </li>
+            <li>
+              <strong>Açık araştırma sınırları:</strong> Tek tohum (<code>seed=42</code>), paylaşımlı
+              L2R-BPE tokenizer ve 117,2M GPT-1 ölçeği kullanıldı; R2L-merged BPE ve 1B+ çok-adımlı
+              akıl yürütme testleri sonraki adım olarak bırakıldı.
+            </li>
+          </ul>
+          <p className="callout__note">
+            Depoda canlı sağdan-sola akışlı yerel web demosu (<code>scripts/demo_server.py</code>)
+            ve 7/7 geçen adalet/hizalama birim testleri bulunur.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ==================================================================
+   10 · Megazeka-SVG
 ================================================================== */
 
 const STAR_TARGET =
@@ -1515,7 +1728,7 @@ export function Chapters() {
     <section id="uzmanlar" className="docs-section" aria-labelledby="uzmanlar-baslik">
       <header className="docs-section__header">
         <h2 id="uzmanlar-baslik" className="docs-section__title">
-          Dokuz dosya. Dokuz dürüst ölçüm.
+          On dosya. On dürüst ölçüm.
         </h2>
         <p className="docs-section__lead">
           Her uzman için önce görev ve gerçek örnekler, sonra ölçüm tablosu, en sonda da sınırlar
@@ -1532,6 +1745,7 @@ export function Chapters() {
       <ModelPi />
       <ModelDecision />
       <ModelDecisionPro />
+      <ModelBaseTers />
       <ModelSvg />
     </section>
   );

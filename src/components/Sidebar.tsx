@@ -96,7 +96,7 @@ export function Sidebar({
 
         <div className="sidebar__footer">
           <p>Geliştirici: {AUTHOR.name}</p>
-          <p>Donanım: RTX 4060 8 GB / Colab Pro L4</p>
+          <p>Donanım: RTX 4060 8 GB / Colab Pro L4 &amp; A100</p>
         </div>
       </aside>
     </>
