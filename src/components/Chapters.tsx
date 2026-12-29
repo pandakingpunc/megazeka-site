@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FAMILY, type FamilyMember } from "@/data/family";
 import { ArrowUpRightIcon } from "./Icons";
 
-const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, BASE_TERS, SVG] = FAMILY;
+const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, BASE_TERS, LATEX, SVG] = FAMILY;
 
 function DossierHeader({
   member,
@@ -1567,7 +1567,249 @@ function ModelBaseTers() {
 }
 
 /* ==================================================================
-   10 · Megazeka-SVG
+   10 · Megazeka-LaTeX
+================================================================== */
+
+function ModelLatex() {
+  const m = LATEX;
+  const latexExamples: { kind: string; prompt: string; output: string; detail: string }[] = [
+    {
+      kind: "formul",
+      prompt: "Sıfırdan sonsuza e üzeri eksi x kare dx integrali eşittir karekök pi bölü iki",
+      output: "\\int_{0}^{\\infty} e^{-x^2} \\, dx = \\frac{\\sqrt{\\pi}}{2}",
+      detail: "597 ms · 72,9 tok/sn",
+    },
+    {
+      kind: "formul · çıplak",
+      prompt: "karekok icinde a kare arti b kare bolu 2a",
+      output: "\\frac{\\sqrt{a^2 + b^2}}{2a}",
+      detail: "352 ms · sistem mesajsız gürültülü girdi",
+    },
+    {
+      kind: "formul · fizik",
+      prompt:
+        "Einstein alan denklemi kozmolojik sabitli: R mü nü eksi bir bölü iki R g mü nü artı büyük Lambda g mü nü eşittir sekiz pi G bölü c üzeri dört T mü nü",
+      output:
+        "R_{\\mu\\nu} - \\frac{1}{2}R g_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}",
+      detail: "875 ms · Q4_K_M",
+    },
+    {
+      kind: "metin · koruma",
+      prompt: "2026 yılında Ar-Ge bütçesi %18 arttı; R&D_2026 #4 raporu 12 kişiyle paylaşıldı.",
+      output: "2026 yılında Ar-Ge bütçesi \\%18 arttı; R\\&D\\_2026 \\#4 raporu 12 kişiyle paylaşıldı.",
+      detail: "748 ms · özel karakter kaçışı",
+    },
+  ];
+
+  const blindRows = [
+    { label: "Taban Qwen3.5-4B (genel)", value: 37.0, shown: "%37,0" },
+    { label: "Taban Qwen3.5-4B (metin)", value: 15.0, shown: "%15,0" },
+    { label: "LaTeX v1.0 (genel · 200)", value: 99.5, shown: "%99,5" },
+    { label: "LaTeX v1.0 (formül · 100)", value: 100.0, shown: "%100,0" },
+    { label: "LaTeX v1.0 (metin · 100)", value: 99.0, shown: "%99,0" },
+    { label: "LaTeX v1.0 (çıplak · 45)", value: 100.0, shown: "%100,0" },
+  ];
+
+  return (
+    <article id={m.id} className="dossier" aria-labelledby={`${m.id}-baslik`}>
+      <DossierHeader
+        member={m}
+        tagline="Türkçe sözel formülden derlenebilir LaTeX gövdesine — 73 tok/sn yerel dizgi."
+      />
+
+      <div className="dossier__prose">
+        <p>
+          Megazeka-LaTeX, Türkçe matematik, fizik ve kimya ifadelerini (<code>formul</code> modu) ve
+          karma Türkçe ders notu, adım adım <code>align*</code> çözümü, <code>tabular</code> tablo
+          ve teorem/liste tariflerini (<code>metin</code> modu) sohbet veya markdown sarmalayıcı
+          eklemeden doğrudan derlenebilir LaTeX gövdesine çeviren iki modlu yerel uzmandır.
+        </p>
+        <p>
+          <strong>13.816</strong> eğitim, <strong>600</strong> doğrulama, <strong>597</strong> iç
+          test ve <strong>200</strong> izole kör örnekten oluşan özgün Türkçe veri kümesinin tamamı
+          Node KaTeX ve gerçek MiKTeX <code>xelatex</code> derleyicisinden 0 hatayla geçirilmiştir.
+          Çevrimdışı KaTeX canlı önizlemeli{" "}
+          <a
+            href="https://github.com/pandakingpunc/megazeka-latex-app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-action"
+          >
+            megazeka-latex-app
+          </a>{" "}
+          masaüstü uygulamasıyla birlikte gelir; kodlar <strong>MIT</strong>, model ağırlıkları ve
+          özgün veri <strong>CC BY-NC-SA 4.0</strong> lisanslıdır.
+        </p>
+      </div>
+
+      <div className="dossier__grid">
+        <div className="docs-panel">
+          <div className="panel-label">
+            <span>Canlı RTX 4060 Q4_K_M provası</span>
+            <span className="panel-label__aside">llama-server Vulkan · ~73 tok/sn</span>
+          </div>
+          <ol className="io-list">
+            {latexExamples.map((row, idx) => (
+              <li className="io-row io-row--stacked" key={idx}>
+                <div className="io-in">
+                  <span className="io-tag">{row.kind}</span>
+                  {row.prompt}
+                </div>
+                <div className="io-out">
+                  <span className="io-tag" style={{ color: "var(--accent-strong)" }}>
+                    v1.0 →
+                  </span>
+                  <code className="mono">{row.output}</code>{" "}
+                  <span style={{ color: "var(--ink-secondary)", fontSize: "12px" }}>
+                    ({row.detail})
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="docs-panel docs-panel--white">
+          <div className="panel-label">
+            <span>Kör test kırılımı (KaTeX geçerlilik ↑)</span>
+            <span className="panel-label__aside">yüksek olan iyi · 200 izole soru</span>
+          </div>
+          <p className="metric-stat">
+            %99,5 <span>(199 / 200 kör)</span>
+          </p>
+          <ul className="wer-list">
+            {blindRows.map((row) => (
+              <li className="wer-row" key={row.label}>
+                <span className="wer-row__label">{row.label}</span>
+                <span className="wer-row__bar" aria-hidden="true">
+                  <span className="wer-row__fill" style={{ width: `${row.value}%` }} />
+                </span>
+                <span className="wer-row__val">{row.shown}</span>
+              </li>
+            ))}
+          </ul>
+          <div
+            role="img"
+            aria-label="Eğitilen parametre oranı: 42,47 milyon, yaklaşık yüzde 0,93."
+            style={{ marginTop: 14 }}
+          >
+            <div className="meter-meta">
+              <span>Eğitilen parametre (QLoRA r=32, alfa=64)</span>
+              <span>42,47M (≈ %0,93)</span>
+            </div>
+            <div className="meter-track" aria-hidden="true">
+              <div className="meter-fill" style={{ width: "1.5%" }} />
+            </div>
+          </div>
+          <p className="callout__note">
+            Saf çıktı disiplini <strong>%100</strong> (200/200), döngü/kesilme <strong>%0</strong>{" "}
+            (0/200). Canlı RTX 4060 <code>Q4_K_M</code> masaüstü uygulamasında{" "}
+            <strong>16/16 (%100)</strong> KaTeX geçerli (~73 tok/sn).
+          </p>
+        </div>
+      </div>
+
+      <DocsTable
+        caption="Megazeka-LaTeX v1.0 sonuçları: taban Qwen3.5-4B, v1-best adım 875, yayınlanan v1.0 adım 1.728, iç test ve canlı RTX 4060 Q4_K_M masaüstü uygulaması karşılaştırması."
+        head={["Sürüm / Küme", "KaTeX Geç.", "Token F1", "SymPy Eşdeğer", "Not"]}
+        highlightCol={1}
+        rows={[
+          [
+            "Taban Qwen3.5-4B (kör 200)",
+            "%37,0",
+            "%60,49",
+            "%60,0 (24/40)",
+            "Metin %15 · çıplak SymPy %0 · dil kayması",
+          ],
+          [
+            "v1-best adım 875 (kör 200)",
+            "%99,5",
+            "%84,15",
+            "%83,53 (71/85)",
+            "Döngü %0,5 · Saf Disiplin %100",
+          ],
+          [
+            "v1.0 adım 1.728 — yayınlanan (kör 200)",
+            "%99,5 (199/200)",
+            "%86,24 (+25,75)",
+            "%87,06 (74/85)",
+            "Formül 100/100 · Çıplak 45/45 · Döngü %0",
+          ],
+          [
+            "v1.0 iç test (597)",
+            "%97,65",
+            "%92,69",
+            "%94,61 (351/371)",
+            "Saf Disiplin %100 · onarım & koruma %100 EM",
+          ],
+          [
+            "v1.0 Q4_K_M canlı RTX 4060 app (16)",
+            "%100 (16/16)",
+            "—",
+            "—",
+            "~73 tok/sn · 15 soru + /api/onar (14/14 test)",
+          ],
+        ]}
+      />
+
+      <div className="dossier__meta-grid">
+        <FactGrid
+          items={[
+            [
+              "Taban",
+              <>
+                <code>unsloth/Qwen3.5-4B</code> + 4-bit QLoRA (r=32, alfa=64,{" "}
+                <code>enable_thinking=False</code>)
+              </>,
+            ],
+            ["Eğitim", "Colab Pro L4 bf16, 53 dk (52 dk 59 sn), 1.728 adım (2 epoch), 13,8 GB VRAM"],
+            [
+              "Veri",
+              "13.816 train / 600 val / 597 test / 200 izole kör · 0 sızıntı · 0 CC BY-SA · %100 KaTeX + XeLaTeX",
+            ],
+            [
+              "Dağıtım",
+              <>
+                GGUF <code>Q4_K_M</code> (2,69 GB) + <code>Q8_0</code> + LoRA + çevrimdışı KaTeX
+                masaüstü uygulaması (<code>megazeka-latex-app</code>)
+              </>,
+            ],
+            ["Lisans", "Kod MIT · ağırlık, GGUF ve özgün veri CC BY-NC-SA 4.0 · taban Apache-2.0"],
+          ]}
+        />
+
+        <div className="callout">
+          <h4 className="callout__title">Dürüst notlar</h4>
+          <ul className="callout__list">
+            <li>
+              <strong>Çok sütunlu tablolar:</strong> <code>metin</code> modunda karmaşık tablolarda
+              nadiren sütun sayısı / <code>&amp;</code> uyuşmazlığı görülebilir (<code>kor_test</code>{" "}
+              <code>metin</code> 99/100); masaüstü uygulamasında bu durumda tek tıkla{" "}
+              <code>/api/onar</code> çalışır.
+            </li>
+            <li>
+              <strong>Gövde LaTeX çıktısı:</strong> Model <code>\documentclass</code> veya{" "}
+              <code>\begin&#123;document&#125;</code> yazmaz; tam <code>.tex</code> şablonu
+              uygulama veya dış sarıcı tarafından eklenir.
+            </li>
+            <li>
+              <strong>Kapsam:</strong> 1.000+ kelimelik tam makale dizgisi için değil; formül,
+              paragraf, adım adım çözüm, teorem ve tablo parçaları için tasarlanmıştır.
+            </li>
+          </ul>
+          <p className="callout__note">
+            <code>llama-server</code> ile çalıştırırken <code>--jinja -ngl 99 --reasoning-budget 0</code>{" "}
+            ve istekte <code>chat_template_kwargs: &#123;"enable_thinking": false&#125;</code> ile{" "}
+            <code>stop: ["&lt;|im_end|&gt;", "\nuser\n"]</code> kullanın.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ==================================================================
+   11 · Megazeka-SVG
 ================================================================== */
 
 const STAR_TARGET =
@@ -1728,7 +1970,7 @@ export function Chapters() {
     <section id="uzmanlar" className="docs-section" aria-labelledby="uzmanlar-baslik">
       <header className="docs-section__header">
         <h2 id="uzmanlar-baslik" className="docs-section__title">
-          On dosya. On dürüst ölçüm.
+          On bir dosya. On bir dürüst ölçüm.
         </h2>
         <p className="docs-section__lead">
           Her uzman için önce görev ve gerçek örnekler, sonra ölçüm tablosu, en sonda da sınırlar
@@ -1746,6 +1988,7 @@ export function Chapters() {
       <ModelDecision />
       <ModelDecisionPro />
       <ModelBaseTers />
+      <ModelLatex />
       <ModelSvg />
     </section>
   );
