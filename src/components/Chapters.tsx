@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FAMILY, type FamilyMember } from "@/data/family";
 import { ArrowUpRightIcon } from "./Icons";
 
-const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, BASE_TERS, LATEX, SVG] = FAMILY;
+const [MEGAZEKA, SAYI, DENKLEM, KESIR, DIKTE, PI, DECISION, DECISION_PRO, BASE_TERS, LATEX, LEAN, SVG] = FAMILY;
 
 function DossierHeader({
   member,
@@ -1809,7 +1809,249 @@ function ModelLatex() {
 }
 
 /* ==================================================================
-   11 · Megazeka-SVG
+   11 · Megazeka-Lean
+================================================================== */
+
+function ModelLean() {
+  const m = LEAN;
+  const leanExamples: { kind: string; prompt: string; output: string; detail: string }[] = [
+    {
+      kind: "ispat · 0-sorry",
+      prompt: "Her a, b, c, d reel sayısı için (a * c + b * d)² ≤ (a² + b²) * (c² + d²) eşitsizliğini kanıtla.",
+      output:
+        "theorem cauchy_schwarz_2d (a b c d : ℝ) : (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) := by nlinarith [sq_nonneg (a * d - b * c)]",
+      detail: "1.423 ms · 71,1 tok/sn · Lean 4 ✓",
+    },
+    {
+      kind: "ispat · çıplak",
+      prompt: "Her reel x için x^2 + 1 > 0 olduğunu ispatla.",
+      output: "theorem kare_arti_bir_pozitif (x : ℝ) : 0 < x ^ 2 + 1 := by positivity",
+      detail: "793 ms · sistem mesajsız · Lean 4 ✓",
+    },
+    {
+      kind: "ifade · analiz",
+      prompt: "Sürekli f, g : ℝ → ℝ fonksiyonlarının bileşkesi f ∘ g fonksiyonunun sürekli olduğunu ifade et.",
+      output: "theorem surekli_bileske (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g) : Continuous (f ∘ g) := by sorry",
+      detail: "970 ms · tip-denetimi ✓",
+    },
+    {
+      kind: "onarım · /api/onar",
+      prompt: "Hatalı `linarith` taktiğini gerçek Lean 4 derleyici hatasıyla onar (xy + yz + zx ≤ x² + y² + z²)",
+      output:
+        "theorem uc_degisken_esit (x y z : ℝ) : x * y + y * z + z * x ≤ x ^ 2 + y ^ 2 + z ^ 2 := by nlinarith [sq_nonneg (x - y), sq_nonneg (y - z), sq_nonneg (z - x)]",
+      detail: "1.463 ms · tek tıkta Lean 4 ✓",
+    },
+  ];
+
+  const blindRows = [
+    { label: "Taban Qwen3.5-4B (sıkı ham)", value: 0.0, shown: "%0,0" },
+    { label: "Taban Qwen3.5-4B (ayıklanmış*)", value: 47.0, shown: "%47,0" },
+    { label: "Lean v1.0 (genel · 200)", value: 87.0, shown: "%87,0" },
+    { label: "Lean v1.0 (BEq+ anlamsal · 200)", value: 74.0, shown: "%74,0" },
+    { label: "Lean v1.0 (ifade · 110)", value: 96.4, shown: "%96,4" },
+    { label: "Lean v1.0 (ispat 0-sorry · 90)", value: 75.6, shown: "%75,6" },
+    { label: "Lean v1.0 (çıplak girdi · 45)", value: 91.1, shown: "%91,1" },
+  ];
+
+  return (
+    <article id={m.id} className="dossier" aria-labelledby={`${m.id}-baslik`}>
+      <DossierHeader
+        member={m}
+        tagline="Türkçe matematik önermesinden gerçek Lean 4 (Mathlib4) teoremine ve 0-sorry kanıta."
+      />
+
+      <div className="dossier__prose">
+        <p>
+          Megazeka-Lean, Türkçe matematik ifadelerini, eşitsizliklerini ve teoremlerini doğrudan
+          derlenebilir <strong>Lean 4 (v4.37.1) + Mathlib4</strong> koduna dönüştüren (
+          <code>ifade</code> / Autoformalization) ve temel/orta düzey önermeleri <code>sorry</code>{" "}
+          kullanmadan makine doğrulamalı kanıtlayabilen (<code>ispat</code>) iki modlu yerel
+          uzmandır. Tüm değerlendirmeler gerçek Lean 4 çekirdeği ve çekirdek içi{" "}
+          <strong>BEq+ anlamsal eşdeğerlik</strong> (<code>P_pred ↔ P_gold</code>) ile yapılır.
+        </p>
+        <p>
+          <strong>13.337</strong> eğitim, <strong>600</strong> doğrulama, <strong>600</strong> iç
+          test ve <strong>200</strong> izole kör örnekten oluşan 11 kategorilik özgün Türkçe veri
+          kümesinin tamamı gerçek Lean 4 <code>v4.37.1</code> + Mathlib4 çekirdeğinden %100 derlenerek
+          geçirilmiştir (0 çapraz sızıntı). Canlı Lean 4 çekirdek doğrulaması ve derleyici hatasıyla
+          tek tıkla onarım sunan{" "}
+          <a
+            href="https://github.com/pandakingpunc/megazeka-lean-app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-action"
+          >
+            megazeka-lean-app
+          </a>{" "}
+          masaüstü uygulamasıyla birlikte gelir; kodlar <strong>MIT</strong>, ağırlıklar ve özgün
+          veri <strong>CC BY-NC-SA 4.0</strong> lisanslıdır.
+        </p>
+      </div>
+
+      <div className="dossier__grid">
+        <div className="docs-panel">
+          <div className="panel-label">
+            <span>Canlı RTX 4060 Q4_K_M + Lean 4 provası</span>
+            <span className="panel-label__aside">llama-server Vulkan · ~72 tok/sn</span>
+          </div>
+          <ol className="io-list">
+            {leanExamples.map((row, idx) => (
+              <li className="io-row io-row--stacked" key={idx}>
+                <div className="io-in">
+                  <span className="io-tag">{row.kind}</span>
+                  {row.prompt}
+                </div>
+                <div className="io-out">
+                  <span className="io-tag" style={{ color: "var(--accent-strong)" }}>
+                    v1.0 →
+                  </span>
+                  <code className="mono">{row.output}</code>{" "}
+                  <span style={{ color: "var(--ink-secondary)", fontSize: "12px" }}>
+                    ({row.detail})
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="docs-panel docs-panel--white">
+          <div className="panel-label">
+            <span>Kör test kırılımı (gerçek Lean 4 + BEq+ ↑)</span>
+            <span className="panel-label__aside">yüksek olan iyi · 200 izole soru</span>
+          </div>
+          <p className="metric-stat">
+            %87,0 <span>(174 / 200 · BEq+ %74,0)</span>
+          </p>
+          <ul className="wer-list">
+            {blindRows.map((row) => (
+              <li className="wer-row" key={row.label}>
+                <span className="wer-row__label">{row.label}</span>
+                <span className="wer-row__bar" aria-hidden="true">
+                  <span className="wer-row__fill" style={{ width: `${row.value}%` }} />
+                </span>
+                <span className="wer-row__val">{row.shown}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="callout__note" style={{ marginTop: 14 }}>
+            *Ayıklanmış taban: eğitimsiz <code>Qwen3.5-4B</code> çıktısından markdown bloğu ve{" "}
+            <code>import Mathlib</code> çıkarılarak yapılan hoşgörülü kıyas (<code>BEq+ %37,5</code>
+            ). <strong>Megazeka-Lean v1.0</strong> sonuçları 0 ayıklamalı sıkı ham çıktılardır: Saf
+            Disiplin <strong>%100</strong> (200/200), döngü <strong>%0</strong>.
+          </p>
+        </div>
+      </div>
+
+      <DocsTable
+        caption="Megazeka-Lean v1.0 sonuçları: taban Qwen3.5-4B (sıkı ve ayıklanmış), yayınlanan v1-best LoRA, iç test, 200 kör test RTX 4060 Q4_K_M GGUF ve canlı masaüstü uygulaması karşılaştırması."
+        head={["Sürüm / Küme", "Lean 4 Derleme", "BEq+ Denklik", "Token F1", "Not"]}
+        highlightCol={1}
+        rows={[
+          [
+            "Taban Qwen3.5-4B sıkı (kör 200)",
+            "%0,0 (0/200)",
+            "%0,0",
+            "%52,45",
+            "Disiplin %0 · markdown/import/sohbet sızıntısı",
+          ],
+          [
+            "Taban Qwen3.5-4B ayıklanmış* (kör 200)",
+            "%47,0 (94/200)",
+            "%37,5 (75/200)",
+            "—",
+            "İfade %60,9 · İspat %30,0 · Çıplak %15,6",
+          ],
+          [
+            "v1.0 LoRA v1-best — yayınlanan (kör 200)",
+            "%87,0 (174/200)",
+            "%74,0 (148/200)",
+            "%87,85",
+            "İfade %96,4 · İspat %75,6 · Çıplak %91,1 · Disiplin %100",
+          ],
+          [
+            "v1.0 iç test (600 görünmemiş yapı)",
+            "%96,83 (581/600)",
+            "—",
+            "%95,36",
+            "İfade %99,0 · İspat %94,7 · EM %91,33",
+          ],
+          [
+            "v1.0 GGUF Q4_K_M RTX 4060 (kör 200)",
+            "%81,0 (162/200)",
+            "%70,0 (140/200)",
+            "%88,12",
+            "62,9 tok/sn · İfade BEq+ %75,45 (tam parity) · Onarım %100",
+          ],
+          [
+            "v1.0 Q4_K_M canlı app + Lean 4 (11)",
+            "%90,9 (10/11)",
+            "—",
+            "—",
+            "~72 tok/sn · /api/dogrula + /api/onar tek tıkla geçti (16/16 test)",
+          ],
+        ]}
+      />
+
+      <div className="dossier__meta-grid">
+        <FactGrid
+          items={[
+            [
+              "Taban",
+              <>
+                <code>unsloth/Qwen3.5-4B</code> + 4-bit QLoRA (r=32, alfa=64,{" "}
+                <code>enable_thinking=False</code>)
+              </>,
+            ],
+            ["Eğitim", "Colab Pro L4 bf16, 49 dk 12 sn, 1.668 adım (2 epoch), 12,4 GB VRAM"],
+            [
+              "Veri",
+              "13.337 train / 600 val / 600 test / 200 izole kör · 11 kategori · 0 sızıntı · %100 Lean 4 v4.37.1",
+            ],
+            [
+              "Dağıtım",
+              <>
+                GGUF <code>Q4_K_M</code> (2,69 GB) + <code>Q8_0</code> (4,40 GB) + LoRA + canlı
+                Lean 4 doğrulamalı masaüstü uygulaması (<code>megazeka-lean-app</code>)
+              </>,
+            ],
+            ["Lisans", "Kod MIT · ağırlık, GGUF ve özgün veri CC BY-NC-SA 4.0 · taban Apache-2.0"],
+          ]}
+        />
+
+        <div className="callout">
+          <h4 className="callout__title">Dürüst notlar</h4>
+          <ul className="callout__list">
+            <li>
+              <strong>4-bit kuantizasyon farkı:</strong> <code>Q4_K_M</code>, <code>ifade</code>{" "}
+              modunda LoRA ile birebir <code>BEq+</code> paritesi (<code>%75,45</code>) korurken
+              çok adımlı <code>ispat</code> modunda ~11 puan düşer (<code>%75,6 → %64,4</code>).
+              Maksimum 0-sorry ispat oranı için <code>Q8_0</code> önerilir.
+            </li>
+            <li>
+              <strong>Sabit çekirdek sürümü:</strong> Model <code>Lean 4 v4.37.1</code> +{" "}
+              <code>Mathlib4 v4.37.1</code> sözdizimiyle eğitilmiştir; çıktıya{" "}
+              <code>import Mathlib</code> eklemez (masaüstü uygulaması derleme/indirmede otomatik
+              sarar).
+            </li>
+            <li>
+              <strong>Kapsam:</strong> Lisans/olimpiyat temel ve orta düzey 1–10 satırlık formal
+              teorem/ispatlara odaklanır; uzun araştırma seviyesi kanıt arama motoru değildir.
+            </li>
+          </ul>
+          <p className="callout__note">
+            <code>llama-server</code> ile çalıştırırken <code>--jinja -ngl 99 --reasoning-budget 0</code>{" "}
+            ve istekte <code>chat_template_kwargs: &#123;"enable_thinking": false&#125;</code> ile{" "}
+            <code>stop: ["&lt;|im_end|&gt;", "\nuser\n", "\nassistant\n"]</code> kullanın.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ==================================================================
+   12 · Megazeka-SVG
 ================================================================== */
 
 const STAR_TARGET =
@@ -1970,7 +2212,7 @@ export function Chapters() {
     <section id="uzmanlar" className="docs-section" aria-labelledby="uzmanlar-baslik">
       <header className="docs-section__header">
         <h2 id="uzmanlar-baslik" className="docs-section__title">
-          On bir dosya. On bir dürüst ölçüm.
+          On iki dosya. On iki dürüst ölçüm.
         </h2>
         <p className="docs-section__lead">
           Her uzman için önce görev ve gerçek örnekler, sonra ölçüm tablosu, en sonda da sınırlar
@@ -1989,6 +2231,7 @@ export function Chapters() {
       <ModelDecisionPro />
       <ModelBaseTers />
       <ModelLatex />
+      <ModelLean />
       <ModelSvg />
     </section>
   );

@@ -3,7 +3,7 @@ import { AUTHOR, FAMILY } from "@/data/family";
 import { ArrowRightIcon, ArrowUpRightIcon, GitHubIcon } from "./Icons";
 
 const SPEC_CHIPS = [
-  "11 Yerel Model",
+  "12 Yerel Model",
   "RTX 4060 8 GB",
   "Colab Pro L4 / A100",
   "%100 Çevrimdışı",
@@ -29,12 +29,12 @@ export function Hero() {
       </nav>
 
       <h1 id="hero-title" className="hero-docs__title">
-        Türkçe için on bir küçük uzman model
+        Türkçe için on iki küçük uzman model
       </h1>
 
       <p className="hero-docs__lead">
         {AUTHOR.name} tarafından RTX 4060 8 GB ve Colab Pro L4 / A100 üzerinde eğitilen,
-        ağırlıkları indirildikten sonra tamamen çevrimdışı çalışan, açık kodlu ve açık verili on bir
+        ağırlıkları indirildikten sonra tamamen çevrimdışı çalışan, açık kodlu ve açık verili on iki
         küçük Türkçe uzman model ile Megazeka-Asistan ses hattı. Ham çıktılar, dürüst ölçümler ve
         sınırlarıyla.
       </p>
